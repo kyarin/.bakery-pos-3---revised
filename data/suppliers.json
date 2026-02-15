@@ -1,0 +1,26 @@
+[
+	{
+		"id": 1,
+		"name": "Sunrise Flour Co.",
+		"contact": "Maria Lopez",
+		"phone": "+1-555-0101",
+		"email": "maria@sunriseflour.example",
+		"address": "123 Mill Rd"
+	},
+	{
+		"id": 2,
+		"name": "Baker's Delight Supplies",
+		"contact": "James Park",
+		"phone": "+1-555-0102",
+		"email": "james@bakersdelight.example",
+		"address": "45 Supply St"
+	},
+	{
+		"id": 3,
+		"name": "Coffee Beans Ltd.",
+		"contact": "Anna Chen",
+		"phone": "+1-555-0103",
+		"email": "anna@coffeebeans.example",
+		"address": "9 Roast Ave"
+	}
+]

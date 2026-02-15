@@ -1,0 +1,390 @@
+body {
+	margin: 0;
+	font-family: "Poppins", sans-serif;
+	background: url("../images/bakery_bg.png") no-repeat center center fixed;
+	background-size: cover;
+	color: #4a2c2a;
+}
+
+.dashboard-container {
+	display: grid;
+	grid-template-columns: 250px 1fr;
+	grid-template-rows: 70px 1fr;
+	height: 100vh;
+}
+
+.topbar {
+	grid-column: 1 / span 2;
+	background-color: #8b4b3b;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 20px;
+	color: #f5e0c3;
+}
+
+.topbar h1 {
+	font-size: 2.3rem;
+	letter-spacing: 2px;
+}
+
+.user-info {
+	display: flex;
+	align-items: center;
+	color: #f5e0c3;
+	font-size: 1.6rem;
+}
+
+.user-info i {
+	margin-left: 10px;
+	font-size: 1.5rem;
+}
+
+.user-info span {
+	margin-right: 10px;
+}
+
+.sidebar {
+	background-color: #8b4b3b;
+	padding-top: 10px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.sidebar ul {
+	list-style: none;
+	padding: 0;
+	width: 100%;
+}
+
+.sidebar a {
+	display: block;
+	text-align: center;
+	color: #f5e0c3;
+	font-size: 1.5rem;
+	padding: 18px 10px;
+	text-decoration: none;
+	transition:
+		background 0.3s ease,
+		color 0.3s ease;
+}
+
+.sidebar a:hover {
+	background-color: #d4a373;
+	color: #fff;
+}
+
+.sidebar a.active {
+	background-color: #f5e0c3;
+	color: #8b4b3b;
+	font-weight: bold;
+	border-top-right-radius: 1px;
+	border-bottom-right-radius: 1px;
+}
+
+.logout-container {
+	margin-top: auto;
+	padding: 20px;
+	width: 100%;
+}
+
+.logout-btn {
+	background-color: #9c634f;
+	color: white;
+	padding: 12px 24px;
+	border: none;
+	border-radius: 10px;
+	font-size: 1.2rem;
+	width: 100%;
+	cursor: pointer;
+}
+
+.logout-btn:hover {
+	background-color: #c37960;
+}
+
+.main-content {
+	padding: 30px;
+	backdrop-filter: blur(3px);
+	overflow-y: auto;
+	max-height: calc(100vh - 70px);
+}
+
+.main-content h2 {
+	font-size: 2rem;
+	color: #8b4b3b;
+	margin-bottom: 20px;
+}
+
+.filter-section {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-bottom: 20px;
+}
+
+.filter-section input,
+.filter-section select {
+	padding: 8px 10px;
+	border: 1px solid #caa17c;
+	border-radius: 5px;
+	font-size: 1rem;
+	background-color: #fff8ed;
+	color: #4a2c2a;
+}
+
+.filter-section input {
+	width: 250px;
+}
+.filter-section select {
+	width: 180px;
+}
+
+.field-error {
+	color: #b24b3b;
+	font-size: 0.9rem;
+	margin-top: 6px;
+	min-height: 18px;
+}
+.form-error {
+	color: #b24b3b;
+	background: rgba(178, 75, 59, 0.06);
+	padding: 8px 10px;
+	border-radius: 6px;
+	margin-top: 8px;
+	display: none;
+}
+.form-error.active {
+	display: block;
+}
+
+.modal-content {
+	width: 420px;
+}
+
+.btn {
+	background-color: #8b4b3b;
+	color: #f5e0c3;
+	border: none;
+	padding: 8px 15px;
+	border-radius: 5px;
+	cursor: pointer;
+	transition: background 0.3s ease;
+	font-size: 0.95rem;
+}
+
+.btn:hover {
+	background-color: #d4a373;
+	color: #fff;
+}
+
+.action-buttons {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-bottom: 25px;
+}
+
+.table-container {
+	overflow-x: auto;
+	background-color: rgba(255, 255, 255, 0.8);
+	border-radius: 10px;
+	padding: 15px;
+	box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.supplier-table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+}
+
+.supplier-table th,
+.supplier-table td {
+	padding: 12px 15px;
+	border-bottom: 1px solid #caa17c;
+}
+
+.supplier-table th {
+	background-color: #8b4b3b;
+	color: #f5e0c3;
+	font-weight: 600;
+}
+
+.supplier-table tr:hover {
+	background-color: #f5e0c3;
+}
+
+.supplier-table tr.selected {
+	background-color: #ffe5b4 !important;
+	border: 2px solid #8b4b3b;
+}
+
+.modal {
+	display: none;
+	position: fixed;
+	inset: 0;
+	background-color: rgba(0, 0, 0, 0.4);
+	justify-content: center;
+	align-items: center;
+	z-index: 100;
+}
+
+.modal-content {
+    background: linear-gradient(145deg, #fffaf3, #f5e0c3);
+    color: #4a2c2a;
+    border-radius: 12px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    border: 3px solid #9c634f;
+    padding: 25px;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+.modal-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	border-bottom: 2px solid #d4a373;
+	padding-bottom: 10px;
+}
+
+.modal-header h2 {
+	font-size: 1.5rem;
+	color: #8b4b3b;
+}
+
+.table-container,
+.inventory-table-section,
+.report-section,
+.table-responsive {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	white-space: nowrap;
+	display: block;
+}
+table,
+.product-table,
+.cart-table,
+.supplier-table {
+	min-width: 700px;
+}
+
+.close-btn {
+	background: none;
+	border: none;
+	font-size: 24px;
+	color: #8b4b3b;
+	cursor: pointer;
+	transition: color 0.3s;
+}
+
+.close-btn:hover {
+	color: #d4a373;
+}
+
+.form-group {
+	margin-bottom: 15px;
+}
+
+.form-group label {
+	font-weight: 500;
+	display: block;
+	margin-bottom: 5px;
+}
+
+.form-group input,
+.form-group select {
+	width: 96%;
+	padding: 8px;
+	border: 1px solid #caa879;
+	border-radius: 6px;
+	font-size: 1rem;
+	background-color: #fff8ed;
+	color: #4a2c2a;
+}
+
+.form-group input:focus {
+	outline: none;
+	border-color: #8b4b3b;
+	box-shadow: 0 0 4px rgba(139, 75, 59, 0.3);
+}
+
+.form-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 15px;
+}
+
+.form-actions .btn {
+	font-weight: 600;
+}
+
+.form-actions .btn-success {
+	background-color: #8b4b3b;
+}
+
+.form-actions .btn-success:hover {
+	background-color: #d4a373;
+}
+
+.form-actions .btn-danger {
+	background-color: #b24b3b;
+}
+
+.form-actions .btn-danger:hover {
+	background-color: #e06b55;
+}
+
+button:disabled,
+.btn[disabled],
+.btn:disabled {
+	opacity: 0.8;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+.status {
+	padding: 5px 10px;
+	border-radius: 20px;
+	font-weight: bold;
+	text-align: center;
+}
+.status.available {
+	background-color: #81c784;
+	color: #fff;
+}
+.status.unavailable {
+	background-color: #e57373;
+	color: #fff;
+}
+
+#adminPasswordInput {
+    width: 80%;
+	margin-bottom: 20px;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+    font-size: 14px;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+#adminPasswordInput:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+}

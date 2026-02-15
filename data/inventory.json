@@ -1,0 +1,37 @@
+[
+	{
+		"id": 1,
+		"product_id": 1,
+		"quantity": 120,
+		"location": "Front Shelf",
+		"expiry_date": "2025-11-12T10:00:00Z"
+	},
+	{
+		"id": 2,
+		"product_id": 2,
+		"quantity": 60,
+		"location": "Pastry Case",
+		"expiry_date": "2025-11-12T10:05:00Z"
+	},
+	{
+		"id": 3,
+		"product_id": 3,
+		"quantity": 2,
+		"location": "Pastry Case",
+		"expiry_date": "2025-11-12T10:10:00Z"
+	},
+	{
+		"id": 4,
+		"product_id": 4,
+		"quantity": 50,
+		"location": "Back Storage",
+		"expiry_date": "2025-11-12T09:50:00Z"
+	},
+	{
+		"id": 5,
+		"product_id": 5,
+		"quantity": 5,
+		"location": "Beverage Station",
+		"expiry_date": "2025-11-12T08:00:00Z"
+	}
+]

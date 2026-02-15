@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Golden Crumb Bakery</title>
+		<link rel="icon" type="image/x-icon" href="assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="assets/css/login.css" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<header class="logo-header">
+			<img
+				src="assets/images/bakery-wordmark.png"
+				alt="Golden Crumb Bakery Logo"
+			/>
+		</header>
+
+		<div class="registration-container">
+			<div class="illustration">
+				<img src="assets/images/chef-bg.png" alt="Bakery Chef Illustration" />
+			</div>
+
+			<div class="register-box">
+				<h2>LOGIN</h2>
+				<form id="loginForm">
+					<label for="loginUser">Username</label>
+					<input
+						type="text"
+						id="loginUser"
+						placeholder="Enter username"
+						required
+					/>
+
+					<label for="loginPass">Password</label>
+					<input
+						type="password"
+						id="loginPass"
+						placeholder="Enter password"
+						required
+					/>
+
+					<button type="submit" class="register-btn">Login</button>
+
+					<div
+						id="loginError"
+						style="color: #c00; margin-top: 8px; display: none"
+					></div>
+				</form>
+			</div>
+		</div>
+	</body>
+	<script src="assets/js/login.js"></script>
+</html>

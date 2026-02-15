@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Golden Crumb Bakery</title>
+		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
+		<link rel="stylesheet" href="/admin/assets/css/user-management.css" />
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+		/>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<div class="dashboard-container">
+			<header class="topbar">
+				<h1>GOLDEN CRUMB BAKERY</h1>
+				<div class="user-info">
+					<span id="username"></span>
+					<i class="fa fa-user"></i>
+				</div>
+			</header>
+
+			<aside class="sidebar">
+				<ul>
+					<li><a href="dashboard.html">Dashboard</a></li>
+					<li><a href="product_management.html">Product Management</a></li>
+					<li><a href="supplier_management.html">Supplier Management</a></li>
+					<li><a href="inventory_management.html">Inventory Management</a></li>
+					<li><a href="POS.html">Sales & Point of Sale</a></li>
+					<li><a href="sales_reports.html">Sales Report & Analytics</a></li>
+					<li class="active">
+						<a href="user_management.html">User Management</a>
+					</li>
+				</ul>
+
+				<div class="logout-container">
+					<button class="logout-btn">Logout</button>
+				</div>
+			</aside>
+
+			<main class="main-content">
+				<div class="page-header">
+					<div>
+						<h2>👥 User Management</h2>
+					</div>
+					<div class="header-info">
+						<p>
+							<strong>Administrator:</strong>
+							<span id="managerName">Admin User</span>
+						</p>
+						<p><strong>Date:</strong> <span id="currentDate"></span></p>
+					</div>
+				</div>
+
+				<div class="stats-grid">
+					<div class="stat-card">
+						<div class="icon">👤</div>
+						<div class="value" id="totalUsersValue">0</div>
+						<div class="label">Total Users</div>
+					</div>
+					<div class="stat-card">
+						<div class="icon">👔</div>
+						<div class="value" id="adminsValue">0</div>
+						<div class="label">Admins</div>
+					</div>
+					<div class="stat-card">
+						<div class="icon">🧑‍💼</div>
+						<div class="value" id="managersValue">0</div>
+						<div class="label">Managers</div>
+					</div>
+					<div class="stat-card">
+						<div class="icon">👷</div>
+						<div class="value" id="workersValue">0</div>
+						<div class="label">Workers</div>
+					</div>
+				</div>
+
+				<div class="action-bar">
+					<div class="search-box">
+						<input
+							type="text"
+							class="search-input"
+							placeholder="🔍 Search by name, username, or role..."
+							id="searchInput"
+						/>
+						<button
+							id="searchBtn"
+							class="btn btn-primary"
+							onclick="searchUsers()"
+						>
+							Search
+						</button>
+					</div>
+					<button class="btn btn-success" onclick="openAddUserModal()">
+						+ Add New User
+					</button>
+				</div>
+
+				<div class="users-table-section">
+					<table>
+						<thead>
+							<tr>
+								<th>User</th>
+								<th>Username</th>
+								<th>Role</th>
+								<th>Status</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody id="usersTableBody"></tbody>
+					</table>
+				</div>
+			</main>
+		</div>
+
+		<!-- Add User Modal -->
+		<div id="addUserModal" class="modal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>Add New User</h2>
+					<button class="close-btn" onclick="closeAddUserModal()">×</button>
+				</div>
+				<div class="modal-body">
+					<form id="addUserForm">
+						<div class="form-group">
+							<label for="addFullName">Full Name *</label>
+							<input
+								type="text"
+								id="addFullName"
+								name="fullName"
+								required
+								placeholder="Enter full name"
+							/>
+							<div class="field-error" id="addFullNameError"></div>
+						</div>
+						<div class="form-group">
+							<label for="addUserUsername">Username *</label>
+							<input
+								type="text"
+								id="addUserUsername"
+								name="username"
+								required
+								placeholder="Enter username"
+							/>
+							<div class="field-error" id="addUsernameError"></div>
+						</div>
+						<div class="form-group">
+							<label for="addPassword">Password *</label>
+							<input
+								type="password"
+								id="addPassword"
+								name="password"
+								required
+								placeholder="Enter password"
+							/>
+							<div class="field-error" id="addPasswordError"></div>
+						</div>
+						<div class="form-group">
+							<label for="addRole">Role *</label>
+							<select id="addRole" name="role" required>
+								<option value="">Select Role</option>
+								<option value="admin">Admin</option>
+								<option value="manager">Manager</option>
+								<option value="worker">Worker</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label for="addStatus">Status *</label>
+							<select id="addStatus" name="status" required>
+								<option value="active">Active</option>
+								<option value="inactive">Inactive</option>
+							</select>
+						</div>
+						<div class="form-actions">
+							<button
+								type="button"
+								class="btn btn-danger"
+								onclick="closeAddUserModal()"
+							>
+								Cancel
+							</button>
+							<button type="submit" class="btn btn-success">Save User</button>
+						</div>
+						<div class="form-error" id="addUserFormError"></div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Edit User Modal -->
+		<div id="editUserModal" class="modal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>Edit User</h2>
+					<button class="close-btn" onclick="closeEditUserModal()">×</button>
+				</div>
+				<div class="modal-body">
+					<form id="editUserForm">
+						<input type="hidden" id="editUserId" />
+						<div class="form-group">
+							<label for="editFullName">Full Name *</label>
+							<input
+								type="text"
+								id="editFullName"
+								name="fullName"
+								required
+								placeholder="Enter full name"
+							/>
+							<div class="field-error" id="editFullNameError"></div>
+						</div>
+						<div class="form-group">
+							<label for="editUserUsername">Username *</label>
+							<input
+								type="text"
+								id="editUserUsername"
+								name="username"
+								required
+								placeholder="Enter username"
+							/>
+							<div class="field-error" id="editUsernameError"></div>
+						</div>
+						<div class="form-group">
+							<label for="editPassword">Password</label>
+							<input
+								type="password"
+								id="editPassword"
+								name="password"
+								placeholder="Leave blank to keep current"
+							/>
+							<div class="field-error" id="editPasswordError"></div>
+						</div>
+						<div class="form-group">
+							<label for="editRole">Role *</label>
+							<select id="editRole" name="role" required>
+								<option value="">Select Role</option>
+								<option value="admin">Admin</option>
+								<option value="manager">Manager</option>
+								<option value="worker">Worker</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label for="editStatus">Status *</label>
+							<select id="editStatus" name="status" required>
+								<option value="active">Active</option>
+								<option value="inactive">Inactive</option>
+							</select>
+						</div>
+						<div class="form-actions">
+							<button
+								type="button"
+								class="btn btn-danger"
+								onclick="closeEditUserModal()"
+							>
+								Cancel
+							</button>
+							<button type="submit" class="btn btn-success">
+								Save Changes
+							</button>
+						</div>
+						<div class="form-error" id="editUserFormError"></div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div id="passwordModal" class="modal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>Reset Password</h2>
+					<button class="close-btn" onclick="closeResetPasswordModal()">×</button>
+				</div>
+				<div class="modal-body">
+					<form id="passwordForm">
+						<div class="form-group">
+							<label for="newPassword">New Password *</label>
+							<input
+								type="password"
+								id="newPassword"
+								name="newPassword"
+								required
+								placeholder="Enter new password"
+							/>
+							<div class="field-error" id="newPasswordError"></div>
+						</div>
+						<div class="form-group">
+							<label for="confirmPassword">Confirm Password *</label>
+							<input
+								type="password"
+								id="confirmPassword"
+								name="confirmPassword"
+								required
+								placeholder="Confirm new password"
+							/>
+							<div class="field-error" id="confirmPasswordError"></div>
+						</div>
+						<div class="form-actions">
+							<button
+								type="button"
+								class="btn btn-danger"
+								onclick="closeResetPasswordModal()"
+							>
+								Cancel
+							</button>
+							<button type="submit" class="btn btn-success">
+								Reset Password
+							</button>
+						</div>
+						<div class="form-error" id="passwordFormError"></div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div id="deleteUserModal" class="modal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>Delete User</h2>
+					<button class="close-btn" onclick="closeDeleteUserModal()">×</button>
+				</div>
+				<p id="deleteUserText">Are you sure you want to delete this user?</p>
+				<div class="form-error" id="deleteUserFormError"></div>
+				<div class="form-actions">
+					<button class="btn btn-danger" onclick="closeDeleteUserModal()">
+						Cancel
+					</button>
+					<button class="btn btn-success" onclick="confirmDeleteUser()">
+						Yes, Delete
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="passwordConfirmModal" class="modal">
+			<div class="modal-content small-modal">
+				<h3>Admin Confirmation</h3>
+				<p>Please enter the admin password to continue.</p>
+
+				<input type="password" id="adminPasswordInput" placeholder="Enter password" />
+				<div id="adminPasswordError" class="error"></div>
+
+				<div class="modal-actions">
+					<button class="btn" onclick="closePasswordModal()">Cancel</button>
+					<button class="btn btn-primary" onclick="confirmAdminPassword()">Confirm</button>
+				</div>
+			</div>
+	</div>
+	</body>
+	<script src="/admin/assets/js/header.js"></script>
+	<script src="/admin/assets/js/user_management.js"></script>
+</html>

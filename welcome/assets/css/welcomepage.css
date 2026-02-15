@@ -1,0 +1,56 @@
+body {
+	background: url("../images/bakery-bg.png") no-repeat center center fixed;
+	background-size: cover;
+	margin: 0;
+	font-family: "Poppins", sans-serif;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	height: 85vh;
+}
+
+img {
+	width: 750px;
+	height: auto;
+	margin-left: 33px;
+	margin-bottom: -10px;
+}
+
+button {
+	background-color: #d4a373;
+	color: #fff;
+	border: none;
+	padding: 18px 60px;
+	border-radius: 40px;
+	font-size: 2.4rem;
+	font-weight: 700;
+	letter-spacing: 2px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+button:hover {
+	background-color: #b98b5e;
+	transform: translateY(-4px) scale(1.05);
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+button a {
+	text-decoration: none;
+	color: white;
+}
+
+button:active {
+	transform: translateY(-1px) scale(0.98);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+button:disabled,
+.btn[disabled],
+.btn:disabled {
+	opacity: 0.8;
+	cursor: not-allowed;
+	pointer-events: none;
+}

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Golden Crumb Bakery</title>
+		<link rel="stylesheet" href="/admin/assets/css/inventory-management.css" />
+		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+		/>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<div class="dashboard-container">
+			<header class="topbar">
+				<h1>GOLDEN CRUMB BAKERY</h1>
+				<div class="user-info">
+					<span id="username"></span>
+					<i class="fa fa-user"></i>
+				</div>
+			</header>
+
+			<aside class="sidebar">
+				<ul>
+					<li><a href="dashboard.html">Dashboard</a></li>
+					<li>
+						<a href="product_management.html">Product Management</a>
+					</li>
+					<li>
+						<a href="supplier_management.html">Supplier Management</a>
+					</li>
+					<li class="active">
+						<a href="inventory_management.html">Inventory Management</a>
+					</li>
+					<li><a href="POS.html">Sales & Point of Sale</a></li>
+					<li>
+						<a href="sales_reports.html">Sales Report & Analytics</a>
+					</li>
+					<li><a href="user_management.html">User Management</a></li>
+				</ul>
+
+				<div class="logout-container">
+					<button class="logout-btn">Logout</button>
+				</div>
+			</aside>
+
+			<main class="main-content">
+				<div class="page-header">
+					<div>
+						<h2>📦 Inventory Management</h2>
+					</div>
+					<div class="header-info">
+						<p>
+							<strong>Administrator:</strong>
+							<span id="managerName">Admin User</span>
+						</p>
+						<p>
+							<strong>Date:</strong>
+							<span id="currentDate"></span>
+						</p>
+					</div>
+				</div>
+
+				<div class="alerts-section">
+					<h3>⚠️ Low-Stock Alerts</h3>
+					<p>Loading...</p>
+				</div>
+
+				<div class="filter-section">
+					<input
+						id="inventorySearchInput"
+						type="text"
+						placeholder="Search product..."
+						class="search-filter"
+					/>
+					<select id="filterCategory" class="search-filter">
+						<option value="all">All Categories</option>
+					</select>
+					<select id="filterLocation" class="search-filter">
+						<option value="all">All Locations</option>
+					</select>
+					<input
+						id="filterExpiryDays"
+						type="number"
+						min="0"
+						placeholder="Expiry days"
+						class="search-filter"
+						style="width: 120px"
+					/>
+					<button id="inventorySearchBtn" class="btn">Search</button>
+					<div class="action-buttons" style="margin-left: auto">
+						<button id="createInventoryBtn" class="btn add">
+							➕ Create Inventory Row
+						</button>
+						<button
+							id="manageLocationsBtn"
+							class="btn"
+							style="background: #17a2b8; color: #fff"
+						>
+							Manage Locations
+						</button>
+					</div>
+				</div>
+
+				<div class="inventory-table-section">
+					<div class="table-header">
+						<h3>📋 Inventory List</h3>
+					</div>
+					<div class="table-container">
+						<table class="table-responsive">
+							<thead>
+								<tr>
+									<th>Product Name</th>
+									<th>Category</th>
+									<th>Supplier</th>
+									<th>Current Stock</th>
+									<th>Restock Threshold</th>
+									<th>Location</th>
+									<th>Expiry Date</th>
+									<th>Status</th>
+									<th>Actions</th>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</div>
+			</main>
+		</div>
+
+		<div class="modal" id="addStockModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>➕ Add Stock</h2>
+					<button class="close-btn">×</button>
+				</div>
+				<div class="modal-body">
+					<form>
+						<div class="form-group">
+							<label>Product</label>
+							<div
+								id="addStockProductNameDisplay"
+								style="
+									padding: 10px;
+									background: #fff;
+									border-radius: 6px;
+									border: 1px solid #ddd;
+								"
+							></div>
+						</div>
+						<div class="form-group">
+							<label>Supplier</label>
+							<div
+								id="addStockSupplierDisplay"
+								style="
+									padding: 10px;
+									background: #fff;
+									border-radius: 6px;
+									border: 1px solid #ddd;
+								"
+							></div>
+						</div>
+						<div class="form-group">
+							<label>Quantity to Add *</label>
+							<input
+								id="addStockQty"
+								type="number"
+								placeholder="Enter quantity"
+								min="1"
+							/>
+							<div class="field-error" id="addStockQtyError"></div>
+						</div>
+						<div class="form-group">
+							<label>Location</label>
+							<select id="addStockLocation" class="search-filter">
+								<option value="">(Select location)</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Expiry Date</label>
+							<input id="addStockExpiry" type="date" />
+						</div>
+						<div class="form-actions">
+							<button type="button" class="btn btn-danger">Cancel</button>
+							<button id="addStockSubmit" type="submit" class="btn btn-success">Add Stock</button>
+						</div>
+						<div class="form-error" id="addStockFormError"></div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal" id="manageLocationsModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>📍 Manage Locations</h2>
+					<button class="close-btn">×</button>
+				</div>
+				<div class="modal-body">
+					<form
+						id="addLocationForm"
+						style="
+							margin-bottom: 12px;
+							display: flex;
+							gap: 8px;
+							align-items: center;
+						"
+					>
+						<input
+							id="newLocationName"
+							name="name"
+							type="text"
+							placeholder="New location name"
+							style="
+								flex: 1;
+								padding: 8px;
+								border-radius: 6px;
+								border: 1px solid #ccc;
+							"
+						/>
+						<button id="addLocationBtn" class="btn btn-success" type="submit">
+							Add
+						</button>
+					</form>
+					<div
+						class="field-error"
+						id="addLocationError"
+						style="margin-bottom: 8px; color: #b00"
+					></div>
+					<div
+						class="table-responsive"
+						style="background: transparent; padding: 0"
+					>
+						<table id="locationsTable">
+							<thead>
+								<tr>
+									<th>ID</th>
+									<th>Name</th>
+									<th>Actions</th>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal" id="createInventoryModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>➕ Create Inventory Row</h2>
+					<button class="close-btn">×</button>
+				</div>
+				<div class="modal-body">
+					<form id="createInventoryForm">
+						<div class="form-group">
+							<label>Product *</label>
+							<select id="createInvProduct" required>
+								<option value="">Loading products...</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Location *</label>
+							<select id="createInvLocation" required>
+								<option value="">Loading locations...</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Quantity *</label
+							><input
+								id="createInvQty"
+								type="number"
+								min="0"
+								value="0"
+								required
+							/>
+						</div>
+						<div class="form-group">
+							<label>Restock Threshold</label
+							><input id="createInvReorder" type="number" min="0" value="0" />
+						</div>
+						<div class="form-group">
+							<label>Expiry Date</label>
+							<input id="createInvExpiry" type="date" />
+						</div>
+						<div class="form-actions">
+							<button type="button" class="btn btn-danger">Cancel</button
+							><button type="submit" class="btn btn-success">Create</button>
+						</div>
+						<div class="form-error" id="createInvError"></div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal" id="deductStockModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>➖ Deduct Stock</h2>
+					<button class="close-btn">×</button>
+				</div>
+				<div class="modal-body">
+					<form>
+						<div class="form-group">
+							<label>Product</label>
+							<select id="deductStockProduct" disabled>
+								<option value="">Select product...</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Quantity to Deduct *</label>
+							<input type="number" placeholder="Enter quantity" min="1" />
+							<div class="field-error" id="deductQtyError"></div>
+						</div>
+						<div class="form-group">
+							<label>Reason *</label>
+							<select>
+								<option value="">Select Reason</option>
+								<option>Sale</option>
+								<option>Damaged</option>
+								<option>Expired</option>
+								<option>Other</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Notes</label>
+							<textarea placeholder="Enter any additional notes"></textarea>
+						</div>
+						<div class="form-actions">
+							<button type="button" class="btn btn-danger">Cancel</button>
+							<button type="submit" class="btn btn-warning">
+								Deduct Stock
+							</button>
+						</div>
+						<div class="form-error" id="deductFormError"></div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal" id="editProductModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>✏️ Edit Restock Threshold</h2>
+					<button class="close-btn">×</button>
+				</div>
+				<div class="modal-body">
+					<form>
+						<div class="form-group">
+							<label>Restock Threshold *</label>
+							<input
+								id="editReorderLevel"
+								type="number"
+								name="reorderLevel"
+								min="0"
+								required
+							/>
+							<div class="field-error" id="editReorderError"></div>
+						</div>
+						<div class="form-actions">
+							<button type="button" class="btn btn-danger">Cancel</button>
+							<button type="submit" class="btn btn-primary">Save</button>
+						</div>
+						<div class="form-error" id="editProductFormError"></div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<script src="/admin/assets/js/header.js"></script>
+		<script src="/admin/assets/js/inventory_management.js"></script>
+	</body>
+</html>

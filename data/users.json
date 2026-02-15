@@ -1,0 +1,26 @@
+[
+	{
+		"id": 1,
+		"username": "admin",
+		"role": "admin",
+		"password": "admin123",
+		"name": "Administrator",
+		"email": "admin@bakery.example"
+	},
+	{
+		"id": 2,
+		"username": "worker1",
+		"role": "worker",
+		"password": "worker123",
+		"name": "John Doe",
+		"email": "johndoe@bakery.example"
+	},
+	{
+		"id": 3,
+		"username": "manager",
+		"role": "manager",
+		"password": "manager123",
+		"name": "Manager User",
+		"email": "manager@bakery.example"
+	}
+]

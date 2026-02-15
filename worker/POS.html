@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Golden Crumb Bakery</title>
+		<link rel="stylesheet" href="/worker/assets/css/POS.css" />
+		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+		/>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+
+	<body>
+		<div class="dashboard-container">
+			<header class="topbar">
+				<h1>GOLDEN CRUMB BAKERY</h1>
+				<div class="user-info">
+					<span id="username"></span>
+					<i class="fa fa-user"></i>
+				</div>
+			</header>
+
+			<aside class="sidebar">
+				<ul>
+					<li><a href="dashboard.html">Dashboard</a></li>
+					<li><a href="inventory_management.html">Inventory Management</a></li>
+					<li><a href="POS.html" class="active">Sales & Point of Sale</a></li>
+				</ul>
+				<div class="logout-container">
+					<button class="logout-btn">Logout</button>
+				</div>
+			</aside>
+
+			<main class="main-content">
+				<section class="pos-container">
+					<div class="product-controls">
+						<button class="category-btn active">All</button>
+						<button class="category-btn">Bread</button>
+						<button class="category-btn">Pastries</button>
+						<button class="category-btn">Cakes</button>
+						<button class="category-btn">Drinks</button>
+					</div>
+
+					<div class="pos-flex">
+						<div
+							class="product-grid"
+							aria-live="polite"
+							aria-busy="false"
+						></div>
+
+						<aside class="cart-panel">
+							<h2><i class="fa fa-shopping-cart"></i> Cart</h2>
+							<table class="cart-table">
+								<thead>
+									<tr>
+										<th>Product</th>
+										<th>Qty</th>
+										<th>Price</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<tbody class="cart-list"></tbody>
+							</table>
+
+							<div class="cart-total">
+								<strong>Total:</strong> ₱<span id="checkoutTotal">0</span>
+							</div>
+
+							<div class="cart-actions">
+								<button class="clear-btn" id="clearCartBtn">Clear</button>
+								<button class="checkout-btn" id="checkoutBtn">Checkout</button>
+							</div>
+						</aside>
+					</div>
+				</section>
+			</main>
+		</div>
+
+		<div class="modal" id="checkoutModal">
+			<div class="modal-content">
+				<span class="close" id="closeCheckout">&times;</span>
+				<h2>Checkout</h2>
+				<p>
+					<strong>Total Amount:</strong> ₱<span id="checkoutTotalModal">0</span>
+				</p>
+
+				<label for="paymentMethod">Payment Method:</label>
+				<select id="paymentMethod">
+					<option value="">Select...</option>
+					<option value="cash">Cash</option>
+					<option value="gcash">GCash</option>
+					<option value="card">Card</option>
+				</select>
+
+				<div id="cashInputContainer" style="display: none">
+					<label for="cashAmount">Customer Cash:</label>
+					<input type="number" id="cashAmount" placeholder="Enter amount" />
+				</div>
+
+				<div class="checkout-actions">
+					<button id="resetBtn">Reset</button>
+					<button id="completeBtn" aria-live="polite" aria-busy="false">
+						<span id="checkoutSpinner" style="display: none; margin-right: 8px"
+							>⏳</span
+						>Complete
+					</button>
+				</div>
+				<div class="form-error" id="checkoutFormError"></div>
+			</div>
+		</div>
+
+		<div class="modal" id="receiptModal">
+			<div class="modal-content receipt">
+				<span class="close" id="closeReceipt">&times;</span>
+				<h2>Receipt</h2>
+				<p>
+					<strong>Sales Receipt No:</strong> <span id="receiptNumber"></span>
+				</p>
+				<p><strong>Cashier:</strong> <span id="receiptCashier"></span></p>
+				<p><strong>Date & Time:</strong> <span id="receiptDate"></span></p>
+
+				<table id="receiptItems">
+					<thead>
+						<tr>
+							<th>Product Name</th>
+							<th>SKU</th>
+							<th>Qty</th>
+							<th>Price (₱)</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+
+				<p>
+					<strong>Transaction Total:</strong> ₱<span id="receiptTotal">0</span>
+				</p>
+				<p><strong>Payment Method:</strong> <span id="receiptMethod"></span></p>
+				<p><strong>Total Paid:</strong> ₱<span id="receiptPaid">0</span></p>
+				<p id="changeInfo" style="display: none">
+					<strong>Change:</strong> ₱<span id="receiptChange"></span>
+				</p>
+			</div>
+		</div>
+
+		<script src="/worker/assets/js/header.js"></script>
+		<script src="/worker/assets/js/pos.js"></script>
+	</body>
+</html>

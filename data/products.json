@@ -1,0 +1,52 @@
+[
+	{
+		"id": 1,
+		"name": "Classic White Bread",
+		"sku": "BREAD-001",
+		"description": "Soft white loaf",
+		"category_id": 1,
+		"supplier_id": 1,
+		"price": 25.0,
+		"status": "Available"
+	},
+	{
+		"id": 2,
+		"name": "Chocolate Croissant",
+		"sku": "PASTRY-002",
+		"description": "Flaky croissant with chocolate",
+		"category_id": 2,
+		"supplier_id": 2,
+		"price": 45.0,
+		"status": "Available"
+	},
+	{
+		"id": 3,
+		"name": "Blueberry Muffin",
+		"sku": "PASTRY-003",
+		"description": "Moist muffin with blueberries",
+		"category_id": 2,
+		"supplier_id": 2,
+		"price": 35.0,
+		"status": "Available"
+	},
+	{
+		"id": 4,
+		"name": "Whole Grain Loaf",
+		"sku": "BREAD-004",
+		"description": "Healthy whole grain loaf",
+		"category_id": 1,
+		"supplier_id": 1,
+		"price": 30.0,
+		"status": "Available"
+	},
+	{
+		"id": 5,
+		"name": "Cappuccino",
+		"sku": "DRINK-005",
+		"description": "Espresso with steamed milk",
+		"category_id": 3,
+		"supplier_id": 3,
+		"price": 60.0,
+		"status": "Available"
+	}
+]
