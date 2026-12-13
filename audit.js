@@ -1,3 +1,4 @@
+const stock = require("./stock");
 const { isDeepStrictEqual } = require("node:util");
 const db = require("./db");
 const changes = require("./changes");
@@ -112,7 +113,20 @@ async function change(req, resource, operation, input) {
 				}
 			}
 		} else if (operation === "updated") row = await db.update(resource, id, input, connection);
-		if (operation === "deleted") row = await db.remove(resource, id, connection);
+		if (operation === "deleted") {
+			if (resource === "inventory" && before?.quantity) {
+				throw new Error("Transfer or account for all units before deleting a batch.");
+			}
+			row = await db.remove(resource, id, connection);
+		}
+		if (resource === "inventory" && row && operation !== "deleted") {
+			if (input.reorder_level !== undefined && before && row.product_id) {
+				await connection.query("UPDATE inventory SET reorder_level=? WHERE product_id=?", [row.reorder_level, row.product_id]);
+			}
+			const delta = Number(row.quantity) - Number(before?.quantity || 0);
+			if (delta) await stock.record(connection, req.actor, row.id,
+				input.stock_in || operation === "created" ? "Received" : "Adjustment", delta);
+		}
 		const revoke = resource === "users" && before && row && (operation === "deleted" ||
 			before.role !== row.role || before.locked !== row.locked || before.password !== row.password);
 		if (revoke && operation !== "deleted") {

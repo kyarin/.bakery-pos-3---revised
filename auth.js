@@ -150,14 +150,12 @@ function resource(name) {
 		if (role === "worker" && read) {
 			if (["sales", "sales_items"].includes(name)) {
 				if (req.path !== "/") return reject(res, 403, "Access denied.");
-				const sql = name === "sales" ? "SELECT * FROM sales WHERE user_id = ?"
-					: "SELECT i.* FROM sales_items i JOIN sales s ON i.sale_id=s.id WHERE s.user_id = ?";
-				return db.getPool().query(sql, [req.actor.id]).then(([rows]) => res.json(rows)).catch(next);
+				return next();
 			}
 			if (name === "suppliers") {
 				const match = req.path.match(/^\/(\d+)$/);
 				if (!match && req.path !== "/") return reject(res, 403, "Access denied.");
-				const sql = "SELECT id, name FROM suppliers" + (match ? " WHERE id = ?" : "");
+				const sql = "SELECT id, name, active FROM suppliers" + (match ? " WHERE id = ?" : "");
 				return db.getPool().query(sql, match ? [match[1]] : []).then(([rows]) =>
 					res.json(match ? rows[0] || null : rows)).catch(next);
 			}
@@ -259,5 +257,5 @@ function routes(app) {
 	app.delete("/api/users/:id", wrap((req, res) => writeUser(req, res, "deleted", {})));
 }
 
-module.exports = { init, hashPassword, login, destroy, check, routes, resource, staff };
+module.exports = { verify, init, hashPassword, login, destroy, check, routes, resource, staff };
 

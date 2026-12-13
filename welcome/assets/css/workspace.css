@@ -500,3 +500,44 @@ body:has(.modal.active, .modal[style*="display: flex"]) { overflow: hidden; }
 	#receiptModal { position: static; padding: 0; background: white; }
 	.modal-content.receipt { max-height: none; overflow: visible; box-shadow: none; padding: 0; }
 }
+
+/* Cashier tools */
+.pos-tools, #quickCash, .tool-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pos-tools input { flex:1 1 250px; }
+.pos-tools [hidden], .discount-fields[hidden] { display:none; }
+#posStatus:not(:empty) { background:var(--caramel-light); padding:8px 12px; border-radius:8px; margin-top:10px; }
+.pos-tools { margin-bottom:12px; }
+.pos-photo { height:94px; overflow:hidden; display:grid; place-items:center; background:linear-gradient(135deg,#fff3dc,#edbd81); color:var(--brown); border-radius:8px; font: bold 38px Georgia,serif; }
+.pos-photo img { width:100%; height:100%; min-height:0; object-fit:cover; }
+.product-card small { color:var(--muted); overflow-wrap:anywhere; }
+.product-card .add-btn { margin-top:auto; }
+#posTools .modal-content { width:680px; }
+.tool-row { border-bottom:1px solid var(--line); padding-block:12px; }
+.tool-row span { flex:1 1 250px; overflow-wrap:anywhere; }
+.tool-row input { max-width:230px; }
+#quickCash { margin:10px 0; gap:5px; }
+#quickCash button, .tool-row button { background:var(--caramel); color:var(--ink); padding-inline:10px; }
+#liveChange, #checkoutFinalTotalContainer { color:var(--brown); font-size:18px; }
+#receiptNumber { overflow-wrap:anywhere; }
+#receiptItems { min-width:0; table-layout:fixed; }
+#receiptItems :is(td,th) { overflow-wrap:anywhere; padding:6px 4px; }
+@media(max-width:700px) {
+	.pos-photo { height:70px; }
+	.pos-tools button, .cart-actions button { padding-inline:8px; font-size:12px; }
+	#receiptItems :is(td,th) { font-size:11px; }
+}
+
+.inventory-table-section .table-header, .batch-detail {
+	display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.inventory-table-section td .action-buttons { flex-wrap: wrap; gap: 5px; }
+.inventory-table-section td button { padding: 6px 9px; min-height: 32px; font-size: 12px; }
+.inventory-table-section td button:not(.stock-in) { background: var(--caramel); color: var(--ink); border-color:var(--line); }
+#stockDialog .modal-content { width: 650px; }
+#stockDialog label { margin-bottom: 12px; }
+#stockDialog details { padding: 12px; margin-top:12px; background: var(--caramel); border-radius: 9px; }
+#stockDialog summary { cursor:pointer; font-weight:600; }
+.batch-detail { padding: 13px 0; border-bottom: 1px solid var(--line); font-size:13px; overflow-wrap:anywhere; }
+.batch-detail > div { flex: 1 1 220px; }
+.batch-detail:last-of-type { margin-bottom:12px; }
+.expired-batch, .expired-count { color: #9d3324; }

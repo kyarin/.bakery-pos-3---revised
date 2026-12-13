@@ -13,6 +13,12 @@
 		<div class="dashboard-container">
 			<main class="main-content">
 				<section class="pos-container">
+					<div class="pos-tools">
+						<input type="search" id="posSearch" autofocus placeholder="Search products or scan SKU · F2" aria-label="Search products or scan SKU">
+						<button id="held" title="Resume held orders · F6">Held · F6</button><button id="history">Transactions</button>
+						<button id="photos" hidden>Product photos</button>
+					</div>
+					<div id="posStatus" role="status"></div>
 					<div class="product-controls">
 						<button class="category-btn active">All</button>
 						<button class="category-btn">Bread</button>
@@ -47,8 +53,9 @@
 							</div>
 
 							<div class="cart-actions">
+								<button id="hold">Hold · F4</button>
 								<button class="clear-btn" id="clearCartBtn">Clear</button>
-								<button class="checkout-btn" id="checkoutBtn">Checkout</button>
+								<button class="checkout-btn" id="checkoutBtn">Checkout · F8</button>
 							</div>
 						</aside>
 					</div>
@@ -57,75 +64,113 @@
 		</div>
 
 		<div class="modal" id="checkoutModal">
-			<div class="modal-content">
-				<span class="close" id="closeCheckout">&times;</span>
-				<h2>Checkout</h2>
-				<p>
-					<strong>Total Amount:</strong> ₱<span id="checkoutTotalModal">0</span>
-				</p>
+		<div class="modal-content">
+			<span class="close" id="closeCheckout">&times;</span>
+			<h2>Checkout</h2>
+			<div id="reviewOrder"></div>
 
-				<label for="paymentMethod">Payment Method:</label>
-				<select id="paymentMethod">
-					<option value="">Select...</option>
-					<option value="cash">Cash</option>
-					<option value="gcash">GCash</option>
-					<option value="card">Card</option>
-				</select>
+			<p>
+			<strong>Total Amount:</strong> ₱<span id="checkoutTotalModal">0</span>
+			</p>
 
-				<div id="cashInputContainer" style="display: none">
-					<label for="cashAmount">Customer Cash:</label>
-					<input type="number" id="cashAmount" placeholder="Enter amount" />
-				</div>
+			<label for="paymentMethod">Payment Method:</label>
+			<select id="paymentMethod">
+			<option value="">Select...</option>
+			<option value="cash">Cash</option>
+			<option value="gcash">GCash</option>
+			<option value="maya">Maya</option><option value="card">Card</option><option value="other">Other</option>
+			</select>
 
-				<div class="checkout-actions">
-					<button id="resetBtn">Reset</button>
-					<button id="completeBtn" aria-live="polite" aria-busy="false">
-						<span id="checkoutSpinner" style="display: none; margin-right: 8px"
-							></span
-						>Complete
-					</button>
-				</div>
-				<div class="form-error" id="checkoutFormError"></div>
+			<div class="discount-fields">
+			<label for="discountType">Discount Type:</label>
+			<select id="discountType">
+			<option value="none">None</option>
+			<option value="promo5">Promotion (5%)</option>
+			<option value="promo10">Promotion (10%)</option>
+			<option value="promo15">Promotion (15%)</option>
+			<option value="senior">Senior Citizen (20% Off)</option>
+			<option value="pwd">PWD (20% Off)</option>
+			</select>
+
+			<div id="discountIdContainer" style="display:none; margin-top:8px;">
+			<label for="discountId">ID Number:</label>
+			<input type="text" id="discountId" placeholder="Enter Senior/PWD ID Number" style="width: 95%;"/>
 			</div>
+
+			</div>
+			<div id="cashInputContainer" style="display: none" >
+			<label for="cashAmount">Customer Cash:</label>
+			<input type="number" min="0" step="0.01" id="cashAmount" placeholder="Enter amount" style="width: 95%;"/>
+			<div id="quickCash"></div><strong id="liveChange"></strong>
+			</div>
+
+
+			<p id="checkoutFinalTotalContainer" style="margin-top:8px; display:none;">
+			<strong>Final Total:</strong> ₱<span id="checkoutFinalTotal">0</span>
+			</p>
+
+			<div class="checkout-actions">
+			<button id="resetBtn">Reset</button>
+			<button id="completeBtn" aria-live="polite" aria-busy="false">
+				<span id="checkoutSpinner" style="display: none; margin-right: 8px">…</span>
+				Complete
+			</button>
+			</div>
+			<div class="form-error" id="checkoutFormError"></div>
+		</div>
 		</div>
 
+
+		<div class="modal" id="posTools" role="dialog" aria-labelledby="toolTitle">
+			<div class="modal-content"><div class="modal-header"><h2 id="toolTitle"></h2>
+				<button class="close-btn" id="closeTools" aria-label="Close">×</button></div><div id="toolBody"></div></div>
+		</div>
 		<div class="modal" id="receiptModal">
-			<div class="modal-content receipt">
-				<span class="close" id="closeReceipt">&times;</span>
-				<h2>Receipt</h2>
-				<p>
-					<strong>Sales Receipt No:</strong> <span id="receiptNumber"></span>
-				</p>
-				<p><strong>Cashier:</strong> <span id="receiptCashier"></span></p>
-				<p><strong>Date & Time:</strong> <span id="receiptDate"></span></p>
+		<div class="modal-content receipt">
+			<span class="close" id="closeReceipt">&times;</span>
+			<h2 id="receiptHeading">Receipt</h2>
+			<p><strong>Sales Receipt No:</strong> <span id="receiptNumber"></span></p>
+			<p><strong>Cashier:</strong> <span id="receiptCashier"></span></p>
+			<p><strong>Date & Time:</strong> <span id="receiptDate"></span></p>
 
-				<table id="receiptItems">
-					<thead>
-						<tr>
-							<th>Product Name</th>
-							<th>SKU</th>
-							<th>Qty</th>
-							<th>Price (₱)</th>
-						</tr>
-					</thead>
-					<tbody></tbody>
-				</table>
+			<table id="receiptItems">
+			<thead>
+				<tr>
+				<th>Product Name</th>
+				<th>SKU</th>
+				<th>Qty</th>
+				<th>Price (₱)</th>
+				<th>Total Price (₱)</th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+			</table>
 
-				<p>
-					<strong>Transaction Total:</strong> ₱<span id="receiptTotal">0</span>
-				</p>
-				<p><strong>Payment Method:</strong> <span id="receiptMethod"></span></p>
-				<p><strong>Total Paid:</strong> ₱<span id="receiptPaid">0</span></p>
-				<p id="changeInfo" style="display: none">
-					<strong>Change:</strong> ₱<span id="receiptChange"></span>
-				</p>
-			</div>
+			<p><strong>Subtotal:</strong> ₱<span id="receiptSubtotal">0</span></p>
+			<p><strong>VAT (12%):</strong> ₱<span id="receiptVAT">0</span></p>
+			<p><strong>Discount:</strong> ₱<span id="receiptDiscount">0</span></p>
+
+			<!-- NEW: Discount ID -->
+			<p id="receiptDiscountIdContainer" style="display:none; margin-top:4px;">
+			<strong>ID Number:</strong> <span id="receiptDiscountId"></span>
+			</p>
+
+			<p><strong>Transaction Total:</strong> ₱<span id="receiptTotal">0</span></p>
+			<p><strong>Payment Method:</strong> <span id="receiptMethod"></span></p>
+			<p><strong>Total Paid:</strong> ₱<span id="receiptPaid">0</span></p>
+			<p id="changeInfo" style="display:none;">
+			<strong>Change:</strong> ₱<span id="receiptChange"></span>
+			</p>
+
+			<button id="printReceiptBtn" style="margin-top:15px;">Print Receipt</button>
 		</div>
+		</div>
+
 
 		<script src="/assets/js/modals.js"></script>
 		<script src="/assets/js/account.js"></script>
 		<script src="/assets/js/workspace.js"></script>
 		<script src="/manager/assets/js/header.js"></script>
-		<script src="/assets/js/pos.js?v=2"></script>
+		<script src="/assets/js/pos.js?v=3"></script>
 	</body>
 </html>

@@ -1,3 +1,4 @@
+const stock = require("./stock");
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
@@ -9,6 +10,7 @@ const session = require("express-session");
 const auth = require("./auth");
 const db = require("./db");
 const audit = require("./audit");
+const transactions = require("./transactions");
 const checkout = require("./checkout");
 
 function handleAsync(handler) {
@@ -88,6 +90,7 @@ function setupResource(resourceName) {
 
 	app.get(base, handleAsync(async (req, res) => {
 		if (db && db.isEnabled()) {
+			if (["sales", "sales_items"].includes(resourceName)) return res.json(await transactions.netSales(resourceName, req.actor));
 			return res.json(await db.readAll(resourceName));
 		}
 		return res.json(readAll());
@@ -400,7 +403,11 @@ async function start() {
 	}
 
 	await audit.init();
+	await stock.init();
+	stock.routes(app, handleAsync);
 	await checkout.init();
+	await transactions.init();
+	transactions.routes(app, handleAsync);
 	app.get("/api/pos-catalog", handleAsync(checkout.catalog));
 	app.get("/api/changes", changes.subscribe);
 	setupResource("products");
@@ -414,14 +421,8 @@ async function start() {
 
 	app.get("/api/sales/summary", auth.staff, async (req, res) => {
 		try {
-			const sales =
-				db && db.isEnabled()
-					? await db.readAll("sales")
-					: JSON.parse(
-							fs.readFileSync(path.join(DATA_DIR, "sales.json"), "utf8") ||
-								"[]",
-						);
-			const items = db && db.isEnabled() ? await db.readAll("sales_items") : [];
+			const sales = await transactions.netSales("sales", req.actor);
+			const items = await transactions.netSales("sales_items", req.actor);
 			const products = db && db.isEnabled() ? await db.readAll("products") : [];
 
 			const totalSales = sales.reduce((s, x) => s + Number(x.total || 0), 0);

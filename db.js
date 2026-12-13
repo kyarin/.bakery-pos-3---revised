@@ -91,7 +91,7 @@ async function readAll(resource) {
 	if (!table) throw new Error("Unknown resource");
 	if (resource === "inventory") {
 		const [rows] = await pool.query(
-			`SELECT inventory.*, product_locations.name AS location FROM \`inventory\` LEFT JOIN product_locations ON inventory.location_id = product_locations.id`,
+			`SELECT inventory.*, CAST(inventory.expiry_date AS CHAR) AS expiry_day, product_locations.name AS location FROM \`inventory\` LEFT JOIN product_locations ON inventory.location_id = product_locations.id`,
 		);
 		return rows.map((r) => Object.assign({}, r));
 	}
@@ -106,7 +106,7 @@ async function readOne(resource, id, pool = getPool(), lock = false) {
 	if (!table) throw new Error("Unknown resource");
 	if (resource === "inventory") {
 		const [rows] = await pool.query(
-			`SELECT inventory.*, product_locations.name AS location FROM \`inventory\` LEFT JOIN product_locations ON inventory.location_id = product_locations.id WHERE inventory.id = ?${suffix}`,
+			`SELECT inventory.*, CAST(inventory.expiry_date AS CHAR) AS expiry_day, product_locations.name AS location FROM \`inventory\` LEFT JOIN product_locations ON inventory.location_id = product_locations.id WHERE inventory.id = ?${suffix}`,
 			[id],
 		);
 		if (!rows || rows.length === 0) return null;

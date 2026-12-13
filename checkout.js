@@ -1,3 +1,4 @@
+const stock = require("./stock");
 const { createHash, randomUUID } = require("node:crypto");
 const db = require("./db");
 
@@ -29,8 +30,11 @@ async function init() {
 
 async function catalog(req, res) {
 	if (!req.session.user) return res.sendStatus(401);
-	const [rows] = await db.getPool().query(`SELECT p.*, COALESCE(stock.available, 0) AS available
-		FROM products p LEFT JOIN (
+	const [rows] = await db.getPool().query(`SELECT p.*, pics.photo, COALESCE(freq.orders,0) AS frequency, COALESCE(stock.available, 0) AS available
+		FROM products p LEFT JOIN product_photos pics ON pics.product_id=p.id
+		LEFT JOIN (SELECT i.product_id, COUNT(DISTINCT i.sale_id) AS orders FROM sales_items i
+			LEFT JOIN sale_corrections c ON c.sale_id=i.sale_id WHERE c.sale_id IS NULL GROUP BY i.product_id
+		) freq ON freq.product_id=p.id LEFT JOIN (
 			SELECT product_id, SUM(quantity) AS available FROM inventory
 			WHERE ${usable} GROUP BY product_id
 		) stock ON stock.product_id = p.id WHERE ${active}`);
@@ -51,13 +55,15 @@ function cents(value) {
 	return Math.round(Number(value) * 100);
 }
 
+const rates = new Map([["none", 0], ["senior", 20], ["pwd", 20], ["promo5", 5], ["promo10", 10], ["promo15", 15]]);
+
 function parse(body, userId, role) {
 	const { checkout_id: key, payment_method: method, discount_type: discount = "none" } = body;
 	if (typeof key !== "string" || !/^[a-zA-Z0-9_-]{16,64}$/.test(key)) {
 		throw new CheckoutError("Reload the POS to start a new checkout.");
 	}
-	if (!["cash", "card", "gcash"].includes(method)) throw new CheckoutError("Choose a payment method.");
-	if (discount !== "none" && (role !== "admin" || !["senior", "pwd"].includes(discount))) {
+	if (!["cash", "card", "gcash", "maya", "other"].includes(method)) throw new CheckoutError("Choose a payment method.");
+	if (discount !== "none" && (!["admin", "manager"].includes(role) || !rates.has(discount))) {
 		throw new CheckoutError("Invalid discount.");
 	}
 	if (!Array.isArray(body.items) || !body.items.length || body.items.length > 500) {
@@ -86,15 +92,17 @@ function parse(body, userId, role) {
 }
 
 async function deduct(conn, product, quantity) {
-	const [batches] = await conn.query(`SELECT id, quantity FROM inventory
+	const [batches] = await conn.query(`SELECT id, quantity, location_id, CAST(expiry_date AS CHAR) AS expiry FROM inventory
 		WHERE product_id = ? AND ${usable}
 		ORDER BY expiry_date IS NULL, expiry_date, id FOR UPDATE`, [product.id]);
+	const used = [];
 	let remaining = quantity;
 	for (const batch of batches) {
 		const take = Math.min(remaining, batch.quantity);
 		await conn.query("UPDATE inventory SET quantity = quantity - ? WHERE id = ?", [take, batch.id]);
 		remaining -= take;
-		if (!remaining) return;
+		used.push({ id: batch.id, qty: take, expiry: batch.expiry, location: batch.location_id });
+		if (!remaining) return used;
 	}
 	throw new CheckoutError(`Only ${quantity - remaining} sellable units of ${product.name} remain. Adjust the cart.`, 409);
 }
@@ -114,7 +122,7 @@ async function save(conn, order) {
 	let gross = 0;
 	// Always lock products in ascending ID order, regardless of cart order.
 	for (const line of order.items) {
-		const [[product]] = await conn.query(`SELECT id, name, price FROM products
+		const [[product]] = await conn.query(`SELECT id, name, sku, price FROM products
 			WHERE id = ? AND ${active} FOR UPDATE`, [line.id]);
 		if (!product) throw new CheckoutError("A product is unavailable. Remove it from the cart.", 409);
 		const price = cents(product.price);
@@ -122,9 +130,11 @@ async function save(conn, order) {
 		line.amount = price * line.quantity;
 		gross += line.amount;
 		if (gross > 999999999999) throw new CheckoutError("Order total exceeds the supported amount.");
-		await deduct(conn, product, line.quantity);
+		line.name = product.name;
+		line.sku = product.sku;
+		line.batches = await deduct(conn, product, line.quantity);
 	}
-	const discount = order.discount === "none" ? 0 : Math.round(gross / 5);
+	const discount = Math.round(gross * rates.get(order.discount) / 100);
 	const total = gross - discount;
 	if (total !== order.quoted) throw new CheckoutError("Total changed. Review the cart.", 409);
 	const paid = order.paid ?? total;
@@ -134,11 +144,20 @@ async function save(conn, order) {
 		receipt_no: "R-" + randomUUID(), total: total / 100, user_id: order.userId,
 	}, conn);
 	for (const line of order.items) {
+		for (const batch of line.batches) {
+			await stock.record(conn, order.actor, batch.id, "Sale", -batch.qty, sale.receipt_no);
+		}
 		await db.insert("sales_items", {
 			sale_id: sale.id, product_id: line.id, quantity: line.quantity,
 			price: line.price / 100, total: line.amount / 100,
 		}, conn);
 	}
+	const snapshot = order.items.map(line => ({
+		name: line.name, sku: line.sku, product_id: line.id, quantity: line.quantity,
+		price: line.price / 100, total: line.amount / 100, batches: line.batches,
+	}));
+	await conn.query("INSERT INTO pos_receipts (sale_id, cashier, receipt_lines) VALUES (?,?,?)",
+		[sale.id, order.cashier, JSON.stringify(snapshot)]);
 	await conn.query(`UPDATE checkout_payments SET sale_id = ?, amount_paid = ?, change_due = ?,
 		discount_amount = ? WHERE checkout_id = ?`, [sale.id, paid / 100, (paid - total) / 100, discount / 100, order.key]);
 	return true;
@@ -149,6 +168,8 @@ async function complete(req, res) {
 	let order;
 	try {
 		order = parse(req.body || {}, req.session.user.id, req.session.role);
+		order.actor = req.actor;
+		order.cashier = req.actor.fullName || req.actor.username;
 	} catch (err) {
 		if (err instanceof CheckoutError) return res.status(err.status).json({ error: err.message });
 		throw err;

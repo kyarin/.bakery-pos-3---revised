@@ -126,5 +126,45 @@ test("checkout integration using an isolated MySQL schema", { timeout: 45000 }, 
 		assert.equal(await stock(expired), 80);
 		assert.equal(await stock(fresh.data.id), 1);
 	});
+	await t.test("corrected receipts preserve payment history and cannot be reversed twice", async () => {
+		const id = await batch(5, 7);
+		const result = await worker("sales", { ...order(2), payment_method: "maya" });
+		assert.equal(result.status, 201);
+		const path = "transactions/" + result.data.sale.id;
+		const approval = { username: "manager", password: "manager123", reason: "Order cancelled", kind: "void" };
+		assert.equal((await worker(path + "/correct", { ...approval, username: "worker1", password: "worker123" })).status, 403);
+		const previous = await stock(id);
+		const attempts = await Promise.all([worker(path + "/correct", approval), worker(path + "/correct", approval)]);
+		assert.deepEqual(attempts.map(r => r.status).sort(), [200,409]);
+		assert.equal(await stock(id), previous + 2);
+		const copy = (await worker(path, undefined, "GET")).data;
+		assert.equal(copy.sale.kind, "void");
+		assert.equal(copy.sale.payment_method, "maya");
+		assert.equal(copy.items[0].name, "Test loaf");
+		assert.ok(!(await admin("sales", undefined, "GET")).data.some(s => s.id === copy.sale.id));
+		const second = await admin("sales", { ...order(1), discount_type: "promo10", total: 11.25 });
+		assert.equal(Number(second.data.sale.discount_amount), 1.25);
+		const other = "transactions/" + second.data.sale.id;
+		assert.equal((await worker(other, undefined, "GET")).status, 404);
+		const balance = await stock(id);
+		assert.equal((await admin(other + "/correct", { ...approval, kind:"refund" })).status, 200);
+		assert.equal(await stock(id), balance);
+	});
+	await t.test("batch movements preserve quantities and isolate waste", async () => {
+		const id = await batch(10, -1);
+		const waste = { batch:id, kind:"Expired", quantity:3, reason:"Shelf check" };
+		assert.equal((await worker("stock-movements",waste)).status,200);
+		assert.equal(await stock(id),7);
+		assert.equal((await worker("stock-movements",{...waste,quantity:8})).status,400);
+		assert.equal((await worker("stock-movements",{...waste,kind:"Increase"})).status,403);
+		const loc = await rows("INSERT INTO product_locations (name) VALUES ('Test shelf')");
+		assert.equal((await admin("stock-movements",{...waste,kind:"Transfer",destination:loc.insertId})).status,200);
+		assert.equal(await stock(id),4);
+		const month = (await rows("SELECT DATE_FORMAT(UTC_TIMESTAMP()+INTERVAL 8 HOUR,'%Y-%m') AS period"))[0].period;
+		const report = (await admin("stock-movements?month="+month+"&product="+product,undefined,"GET")).data;
+		assert.equal(Number(report.waste[0].units),3);
+		for (const kind of ["Sale","Void","Received","Expired","Transfer in","Transfer out"]) {
+			assert.ok(report.events.some(e=>e.kind===kind),kind);
+		}
+	});
 });
-

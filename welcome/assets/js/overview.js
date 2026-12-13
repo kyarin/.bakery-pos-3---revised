@@ -74,21 +74,15 @@ function renderSales(sales, items, names) {
 	}
 }
 
-function renderStock(inventory, names) {
-	const today = day.format(new Date());
+function renderStock(inventory, products) {
 	const alerts = [];
-	for (const row of inventory) {
-		const expiry = row.expiry_date ? day.format(new Date(row.expiry_date)) : "";
+	for (const g of window.stockGroups(inventory, products)) {
+		if (g.disabled || (g.status === "In Stock" && !g.expired)) continue;
 		const status = document.createElement("span");
-		status.className = "badge badge-danger";
-		if (!Number(row.quantity)) status.textContent = "Out of stock";
-		else if (expiry && expiry < today) status.textContent = "Expired";
-		else if (Number(row.quantity) < Number(row.reorder_level)) {
-			status.className = "badge badge-warning";
-			status.textContent = "Low stock";
-		} else continue;
-		alerts.push([names.get(row.product_id) || "Unknown product", row.location || "—",
-			row.quantity, row.reorder_level ?? "—", expiry || "—", status]);
+		status.className = "badge " + (g.available ? "badge-warning" : "badge-danger");
+		status.textContent = [g.status, g.expired ? g.expired + " expired" : ""].filter(Boolean).join(" · ");
+		const locations = [...new Set(g.batches.map(b => b.location).filter(Boolean))];
+		alerts.push([g.name, locations.join(", ") || "—", g.available, g.threshold, g.next || "—", status]);
 	}
 	byId("stat-low").textContent = alerts.length;
 	fillTable("stock-alerts", alerts, "No stock alerts.");
@@ -102,7 +96,7 @@ async function loadOverview() {
 		const names = new Map(products.map((product) => [product.id, product.name]));
 		byId("period").onchange = () => renderSales(sales, items, names);
 		renderSales(sales, items, names);
-		renderStock(inventory, names);
+		renderStock(inventory, products);
 		byId("dashboard-status").hidden = true;
 	} catch (error) {
 		byId("dashboard-status").textContent = "Could not load the dashboard. Refresh to try again.";
