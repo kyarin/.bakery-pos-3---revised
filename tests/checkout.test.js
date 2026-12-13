@@ -8,7 +8,7 @@ const name = "bakery_checkout_test_" + randomBytes(12).toString("hex");
 process.env.DB_NAME = name;
 process.env.PORT = "0";
 process.env.USE_MYSQL = "1";
-const db = require("../db");
+const db = require("../backend/db");
 
 test("checkout integration using an isolated MySQL schema", { timeout: 45000 }, async t => {
 	await db.init();
@@ -22,8 +22,8 @@ test("checkout integration using an isolated MySQL schema", { timeout: 45000 }, 
 			await pool.end();
 		}
 	});
-	execFileSync(process.execPath, ["seed.js"]);
-	const server = spawn(process.execPath, ["server.js"], { stdio: ["ignore", "pipe", "inherit"] });
+	execFileSync(process.execPath, ["backend/seed.js"]);
+	const server = spawn(process.execPath, ["backend/server.js"], { stdio: ["ignore", "pipe", "inherit"] });
 	t.after(() => { server.kill(); });
 	const base = await new Promise((resolve, reject) => {
 		server.stdout.on("data", data => {
@@ -166,5 +166,21 @@ test("checkout integration using an isolated MySQL schema", { timeout: 45000 }, 
 		for (const kind of ["Sale","Void","Received","Expired","Transfer in","Transfer out"]) {
 			assert.ok(report.events.some(e=>e.kind===kind),kind);
 		}
+	});
+	await t.test("expired disposal rejects stale, duplicate and sellable batches atomically", async () => {
+		const ids = [await batch(7,-2),await batch(5,-1),await batch(9,0)];
+		const [a,b,fresh] = await rows("SELECT id,product_id,location_id,quantity,CAST(expiry_date AS CHAR) expiry_day FROM inventory WHERE id IN (?) ORDER BY id",[ids]);
+		const dispose = batches => admin("stock-movements/dispose-expired",{batches,reason:"Expired during shelf check"});
+		assert.equal((await dispose([a,a])).status,400);
+		assert.equal((await dispose([a,fresh])).status,409);
+		assert.equal((await dispose([a,{...b,quantity:4}])).status,409);
+		assert.deepEqual(await Promise.all(ids.map(stock)),[7,5,9]);
+		const results=await Promise.all([dispose([a,b]),dispose([b,a])]);
+		assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+		assert.equal(results.find(r=>r.status===200).data.units,12);
+		assert.deepEqual(await Promise.all(ids.map(stock)),[0,0,9]);
+		const events=await rows("SELECT delta,balance FROM stock_movements WHERE batch_id IN (?) AND kind='Expired' ORDER BY batch_id",[ids]);
+		assert.deepEqual(events.map(e=>[e.delta,e.balance]),[[-7,0],[-5,0]]);
+		assert.equal((await rows("SELECT id FROM admin_audit_log WHERE action='Expired stock disposed'")).length,2);
 	});
 });

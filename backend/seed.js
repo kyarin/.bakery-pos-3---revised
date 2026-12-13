@@ -133,7 +133,7 @@ async function main() {
 			);
 		} catch (e) {}
 
-		const dataDir = "./data";
+		const dataDir = require("node:path").join(__dirname, "data");
 
 		const loadJson = (name) => {
 			const p = `${dataDir}/${name}`;

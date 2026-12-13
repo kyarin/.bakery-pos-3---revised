@@ -49,15 +49,28 @@ app.get("/api/health", (req, res) => res.json({ status: "ok", db: db.isEnabled()
 app.use("/api", auth.check);
 auth.routes(app);
 
+const clientDir = path.join(__dirname, "..", "frontend", "dist");
+const clientIndex = path.join(clientDir, "index.html");
+const reactEnabled = process.env.LEGACY_UI !== "1" && fs.existsSync(clientIndex);
+const serveClient = (req, res) => res.sendFile(clientIndex);
+if (reactEnabled) {
+	app.use("/client", express.static(clientDir));
+	app.get(["/", "/welcomepage.html", "/login.html"], serveClient);
+}
+
 app.get("/", (req, res) => {
-	return res.sendFile(path.join(__dirname, "welcome", "welcomepage.html"));
+	return res.sendFile(path.join(__dirname, "..", "legacy", "welcome", "welcomepage.html"));
 });
-app.use("/", express.static(path.join(__dirname, "welcome")));
+app.use("/assets", express.static(path.join(__dirname, "..", "frontend", "assets")));
+app.use("/", express.static(path.join(__dirname, "..", "legacy", "welcome")));
 for (const role of ["admin", "manager", "worker"]) {
 	app.use("/" + role, auth.check, (req, res, next) => {
-		if (req.actor.role === role) return next();
+		if (req.actor.role === role) {
+			if (reactEnabled && req.path.endsWith(".html")) return serveClient(req, res);
+			return next();
+		}
 		res.redirect("/" + req.actor.role + "/dashboard.html");
-	}, express.static(path.join(__dirname, role), { cacheControl: false }));
+	}, express.static(path.join(__dirname, "..", "legacy", role), { cacheControl: false }));
 }
 app.get("/api/audit-log", handleAsync(audit.list));
 

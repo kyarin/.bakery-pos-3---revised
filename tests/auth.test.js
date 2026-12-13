@@ -8,7 +8,7 @@ const name = "bakery_auth_test_" + randomBytes(12).toString("hex");
 process.env.DB_NAME = name;
 process.env.PORT = "0";
 process.env.USE_MYSQL = "1";
-const db = require("../db");
+const db = require("../backend/db");
 
 test("staff access integration using an isolated MySQL schema", { timeout: 45000 }, async t => {
 	await db.init();
@@ -22,8 +22,8 @@ test("staff access integration using an isolated MySQL schema", { timeout: 45000
 			await pool.end();
 		}
 	});
-	execFileSync(process.execPath, ["seed.js"]);
-	const server = spawn(process.execPath, ["server.js"], { stdio: ["ignore", "pipe", "inherit"] });
+	execFileSync(process.execPath, ["backend/seed.js"]);
+	const server = spawn(process.execPath, ["backend/server.js"], { stdio: ["ignore", "pipe", "inherit"] });
 	t.after(() => { server.kill(); });
 	const base = await new Promise((resolve, reject) => {
 		server.stdout.on("data", data => {

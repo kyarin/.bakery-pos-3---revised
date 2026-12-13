@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<title>Golden Crumb Bakery</title>
+		<script>
+			const style = document.createElement("link");
+			style.rel = "stylesheet";
+			style.href =
+				"/assets/css/" +
+				(location.pathname === "/login.html"
+					? "login"
+					: location.pathname.split("/").length === 2
+						? "welcomepage"
+						: "workspace") +
+				".css";
+			document.head.append(style);
+		</script>
+		<style>
+			#root {
+				display: contents;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
+</html>

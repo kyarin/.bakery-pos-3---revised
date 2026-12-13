@@ -83,7 +83,47 @@ async function move(req, res) {
 	} finally { conn.release(); }
 }
 
+async function disposeExpired(req, res) {
+	const { batches, reason } = req.body || {};
+	if (!Array.isArray(batches) || !batches.length ||
+		batches.some(b => !Number.isSafeInteger(b?.id) || b.id < 1 ||
+			!Number.isSafeInteger(b.quantity) || b.quantity < 1) ||
+		typeof reason !== "string" || !reason.trim() || reason.length > 255) {
+		return res.status(400).json({ error: "Select expired batches and enter a disposal reason." });
+	}
+	const expected = new Map(batches.map(b => [b.id, b]));
+	if (expected.size !== batches.length) return res.status(400).json({ error: "Duplicate batch selected." });
+	const conn = await db.getPool().getConnection();
+	try {
+		await conn.beginTransaction();
+		const [locked] = await conn.query(`SELECT id, product_id, location_id, quantity,
+			CAST(expiry_date AS CHAR) AS expiry_day FROM inventory
+			WHERE id IN (?) AND expiry_date < DATE(UTC_TIMESTAMP()+INTERVAL 8 HOUR)
+			ORDER BY id FOR UPDATE`, [[...expected.keys()]]);
+		if (locked.length !== expected.size || locked.some(row => {
+			const b = expected.get(row.id);
+			return b.quantity !== row.quantity || b.expiry_day !== row.expiry_day ||
+				b.product_id !== row.product_id || b.location_id !== row.location_id;
+		})) {
+			await conn.rollback();
+			return res.status(409).json({ error: "Stock changed or a batch is not expired. Nothing was disposed. Review the updated batches." });
+		}
+		await conn.query("UPDATE inventory SET quantity=0 WHERE id IN (?)", [[...expected.keys()]]);
+		for (const row of locked) {
+			await record(conn, req.actor, row.id, "Expired", -row.quantity, reason.trim());
+			await require("./audit").record(req, "Expired stock disposed",
+				"Batch #" + row.id + " · " + row.quantity + " units · " + reason.trim(), conn);
+		}
+		await conn.commit();
+		res.json({ units: locked.reduce((sum, row) => sum + row.quantity, 0) });
+	} catch (err) {
+		await conn.rollback();
+		throw err;
+	} finally { conn.release(); }
+}
+
 function routes(app, wrap) {
+	app.post("/api/stock-movements/dispose-expired", changes.watch("inventory"), wrap(disposeExpired));
 	app.get("/api/stock-movements", wrap(history));
 	app.post("/api/stock-movements", changes.watch("inventory"), wrap(move));
 }

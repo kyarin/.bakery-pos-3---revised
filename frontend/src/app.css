@@ -1,0 +1,371 @@
+dialog.modal[open] {
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	border: 0;
+	color: var(--ink);
+}
+dialog.modal::backdrop {
+	background: transparent;
+}
+#loginError {
+	color: #fff1ba;
+	margin-top: 8px;
+}
+.dashboard-container .table-wrap {
+	max-width: 100%;
+	overflow: auto;
+}
+.dashboard-container .panel {
+	flex-shrink: 0;
+}
+.panel .filter-section {
+	border: 0;
+}
+.dashboard-container td .action-buttons {
+	flex-wrap: wrap;
+}
+.main-content .strip {
+	padding: 14px 18px;
+}
+.main-content .bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.bar h3 {
+	flex: 1;
+}
+#receiptModal {
+	overflow-wrap: anywhere;
+}
+#stockDialog label {
+	margin: 10px 0;
+}
+#stockDialog .modal-content,
+#posTools .modal-content {
+	width: min(95vw, 820px);
+}
+@media print {
+	body:has(#receiptModal) .dashboard-container,
+	dialog button {
+		display: none !important;
+	}
+	dialog.modal[open] {
+		position: static;
+		overflow: visible;
+		height: auto;
+		display: block;
+		background: white;
+	}
+	dialog.modal::backdrop {
+		display: none;
+	}
+}
+
+.photo-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--line);
+}
+.photo-row .pos-photo {
+	width: 76px;
+	height: 48px;
+	font-size: 24px;
+}
+.photo-row div:nth-child(2) {
+	flex: 1 1 140px;
+	overflow-wrap: anywhere;
+}
+.photo-row input {
+	flex: 1 1 240px;
+	min-width: 0;
+}
+#posTools [role="status"]:not(:empty) {
+	padding: 10px 0;
+}
+.modal .form-group {
+	display: grid;
+	gap: 5px;
+}
+.modal .error {
+	color: #932416;
+}
+@media print {
+	.topbar,
+	.filter-section,
+	#receiptModal .modal-header {
+		display: none !important;
+	}
+	.dashboard-container,
+	.main-content,
+	#receiptModal .modal-content {
+		height: auto !important;
+		max-height: none !important;
+		overflow: visible !important;
+		box-shadow: none !important;
+	}
+}
+.product-grid .category-heading {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 8px 14px;
+	border-radius: 9px;
+	background: var(--brown);
+	color: #fff3dc;
+	font:
+		600 17px Georgia,
+		serif;
+	overflow-wrap: anywhere;
+}
+.category-heading span {
+	padding: 2px 8px;
+	background: #fae4c4;
+	color: var(--brown);
+	border-radius: 12px;
+	font:
+		600 12px "Segoe UI",
+		sans-serif;
+}
+.sales-trend,
+.dashboard-summary,
+.available-list {
+	padding: 14px 18px;
+	margin: 0;
+	display: grid;
+	gap: 10px;
+	font-size: 13px;
+}
+.sales-trend div {
+	display: grid;
+	align-items: center;
+	grid-template-columns: 54px minmax(0, 1fr) auto;
+	gap: 10px;
+}
+.sales-trend progress {
+	grid-column: auto;
+	height: 9px;
+}
+.sales-trend strong {
+	min-width: 80px;
+	text-align: right;
+}
+.dashboard-summary div {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 10px;
+}
+.dashboard-summary dd {
+	margin: 0;
+	font-weight: 650;
+}
+.dashboard-summary div + div {
+	border-top: 1px solid var(--line);
+	padding-top: 9px;
+}
+.available-list {
+	display: flex;
+	flex-wrap: wrap;
+}
+.available-list span {
+	padding: 6px 10px;
+	background: var(--caramel-light);
+	border-radius: 6px;
+	overflow-wrap: anywhere;
+}
+.available-list strong {
+	margin-left: 6px;
+	color: var(--brown);
+}
+@media (max-width: 700px) {
+	.overview-panels h3,
+	.panel h3 {
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.dashboard-summary div {
+		flex-wrap: wrap;
+	}
+}
+.password-wrap {
+	display: block;
+	position: relative;
+}
+.password-wrap input {
+	padding-right: 70px;
+	width: 100%;
+	margin-bottom: 0;
+}
+.register-box .password-wrap {
+	margin-bottom: 18px;
+}
+.password-wrap button {
+	position: absolute;
+	right: 4px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: auto;
+	min-height: 30px;
+	padding: 4px 9px;
+	margin: 0;
+	font-size: 12px;
+	color: var(--brown, #713a2e);
+	background: #fae4c4;
+	border: 0;
+}
+.toast {
+	position: fixed;
+	bottom: 20px;
+	right: 16px;
+	max-width: calc(100% - 32px);
+	background: #542d24;
+	color: white;
+	display: flex;
+	gap: 14px;
+	align-items: center;
+	padding: 10px 15px;
+	box-shadow: 0 6px 22px #40221835;
+	border-radius: 10px;
+	z-index: 10000;
+}
+.toast button,
+.notices {
+	background: transparent;
+	padding: 4px;
+	color: inherit;
+}
+.notices {
+	gap: 5px;
+	white-space: nowrap;
+	font-size: 12px;
+}
+.notices b {
+	background: #ffe2ae;
+	color: #713a2e;
+	padding: 2px 6px;
+	border-radius: 12px;
+}
+.notices i {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #ffbf66;
+}
+.notices .connected {
+	background: #bce1a2;
+}
+.notice-row {
+	border-top: 1px solid var(--line);
+	padding: 10px 0;
+	overflow-wrap: anywhere;
+}
+.sort-head {
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-transform: inherit;
+	letter-spacing: inherit;
+	min-height: 0;
+	padding: 0;
+	text-align: left;
+	border: 0;
+}
+.sort-head:hover:enabled {
+	color: #742d17;
+	text-decoration: underline;
+}
+.pager {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 12px;
+	flex-wrap: wrap;
+	font-size: 13px;
+}
+td.empty {
+	padding: 22px;
+	text-align: center;
+	color: var(--muted);
+}
+.skeleton {
+	display: grid;
+	gap: 14px;
+	padding: 18px;
+	grid-column: 1/-1;
+}
+.skeleton i {
+	height: 30px;
+	background: #f4ce9d;
+	border-radius: 7px;
+}
+.skeleton i:nth-child(2) {
+	width: 80%;
+}
+.skeleton i:last-child {
+	width: 60%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.skeleton i {
+		animation: pulse 1s ease-in-out infinite alternate;
+	}
+}
+@keyframes pulse {
+	to {
+		opacity: 0.5;
+	}
+}
+@media screen {
+	table.stackable tr.off-page {
+		display: none !important;
+	}
+}
+@media (max-width: 1180px) {
+	.masthead {
+		gap: 8px;
+	}
+	.notices span {
+		display: none;
+	}
+}
+@media (max-width: 900px) {
+	.masthead {
+		grid-template-columns: auto auto minmax(0, 1fr);
+	}
+}
+@media print {
+	.pager,
+	.toast,
+	.sort-head span {
+		display: none;
+	}
+}
+.disposal-list {
+	max-height: 38dvh;
+	overflow: auto;
+}
+#stockDialog .disposal input[type="checkbox"] {
+	width: 18px !important;
+	height: 18px;
+	min-height: 0;
+	padding: 0;
+	vertical-align: middle;
+	accent-color: var(--brown);
+	cursor: pointer;
+}
+.disposal-list label {
+	white-space: nowrap;
+}
+.disposal .form-actions button {
+	background: #963e2d;
+}

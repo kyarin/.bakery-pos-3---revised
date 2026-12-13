@@ -71,7 +71,7 @@ input::placeholder { color: #84685f; }
 	background: var(--brown);
 	border-bottom: 4px solid var(--caramel);
 	box-shadow: 0 2px 6px #59321c25;
-	padding-inline: calc(var(--gap) + max(0px, 50% - 840px));
+	padding-inline: var(--gap);
 }
 .brand, .account, .masthead, .page-tabs, .page-tabs a, .masthead time {
 	display: flex;
@@ -154,7 +154,6 @@ input::placeholder { color: #84685f; }
 	position: relative;
 	justify-content: center;
 	flex: 1 1 0;
-	max-width: 198px;
 	min-height: 42px;
 	border-radius: 12px 12px 0 0;
 	border: 1px solid #ffd4a73d;
@@ -187,7 +186,6 @@ th {
 	grid-area: 2 / 1;
 	padding: var(--gap);
 	width: 100%;
-	max-width: 1680px;
 	margin-inline: auto;
 	min-width: 0;
 	display: flex;
@@ -195,14 +193,23 @@ th {
 	gap: 16px;
 }
 .main-content > *, .overview-panels > * { min-width: 0; }
-/* Reserve scrollbar space inside the content so the header spans the viewport. */
+/* Keep the viewport grid unscaled so scrolling stays inside the content. */
+@media screen and (min-width: 1600px) {
+	.topbar, .main-content { zoom: 1.1; }
+}
+@media screen and (min-width: 1800px) {
+	.topbar, .main-content { zoom: 1.2; }
+}
+@media screen and (min-width: 1900px) {
+	.topbar, .main-content { zoom: 1.25; }
+}
 @media screen {
 	.dashboard-container { height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
 	.main-content {
 		position: relative;
 		min-height: 0;
 		max-width: none;
-		padding-inline: calc(var(--gap) + max(0px, 50% - 840px));
+		padding-inline: var(--gap);
 		overflow: auto;
 		scrollbar-gutter: stable;
 	}
