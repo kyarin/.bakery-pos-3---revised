@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 	<head>
+		<style>@view-transition { navigation: auto; }</style>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Golden Crumb Bakery</title>
@@ -11,7 +12,7 @@
 		<div class="dashboard-container">
 			<main class="main-content overview">
 				<div class="overview-tools">
-					<h2>Sales overview</h2>
+					<h2>My sales overview</h2>
 					<select id="period" aria-label="Sales period">
 						<option value="all">All time</option>
 						<option value="today">Today</option>
@@ -48,6 +49,7 @@
 				</section>
 			</main>
 		</div>
+		<script src="/assets/js/account.js"></script>
 		<script src="/assets/js/workspace.js"></script>
 		<script src="/worker/assets/js/header.js"></script>
 		<script src="/assets/js/overview.js"></script>

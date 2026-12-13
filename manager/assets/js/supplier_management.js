@@ -420,15 +420,18 @@ window.apiClient = apiClient;
 			setFormError("editFormError", "Select a supplier to toggle");
 			return;
 		}
-		const id = selectedRow.dataset.id;
-		const supplier = suppliersCache.find((s) => String(s.id) === String(id));
-		if (!supplier) {
-			setFormError("editFormError", "Supplier not found");
-			return;
-		}
-		const newActive = supplier.active === 1 || supplier.active === "1" ? 0 : 1;
-		openConfirmToggleModal(id, supplier.name, newActive);
+		openPasswordModal(() => {
+			const id = selectedRow.dataset.id;
+			const supplier = suppliersCache.find((s) => String(s.id) === String(id));
+			if (!supplier) {
+				setFormError("editFormError", "Supplier not found");
+				return;
+			}
+			const newActive = supplier.active === 1 || supplier.active === "1" ? 0 : 1;
+			openConfirmToggleModal(id, supplier.name, newActive);
+		});
 	};
+
 
 	window.confirmDeleteSupplier = async function () {
 		try {
@@ -455,9 +458,12 @@ window.apiClient = apiClient;
 	};
 
 	window.openAddSupplierModal = function () {
-		clearAllFormErrors();
-		document.getElementById("addSupplierModal").style.display = "flex";
+		openPasswordModal(() => {
+			clearAllFormErrors();
+			document.getElementById("addSupplierModal").style.display = "flex";
+		});
 	};
+
 	window.closeAddSupplierModal = function () {
 		document.getElementById("addSupplierModal").style.display = "none";
 	};
@@ -466,15 +472,18 @@ window.apiClient = apiClient;
 			setFormError("editFormError", "Select a supplier");
 			return;
 		}
-		clearAllFormErrors();
-		const cells = selectedRow.children;
-		document.getElementById("editName").value = cells[0].textContent.trim();
-		document.getElementById("editContact").value = cells[1].textContent.trim();
-		document.getElementById("editPhone").value = cells[2].textContent.trim();
-		document.getElementById("editEmail").value = cells[3].textContent.trim();
-		document.getElementById("editAddress").value = cells[4].textContent.trim();
-		document.getElementById("editSupplierModal").style.display = "flex";
+		openPasswordModal(() => {
+			clearAllFormErrors();
+			const cells = selectedRow.children;
+			document.getElementById("editName").value = cells[0].textContent.trim();
+			document.getElementById("editContact").value = cells[1].textContent.trim();
+			document.getElementById("editPhone").value = cells[2].textContent.trim();
+			document.getElementById("editEmail").value = cells[3].textContent.trim();
+			document.getElementById("editAddress").value = cells[4].textContent.trim();
+			document.getElementById("editSupplierModal").style.display = "flex";
+		});
 	};
+
 	window.closeEditSupplierModal = function () {
 		document.getElementById("editSupplierModal").style.display = "none";
 	};
@@ -483,11 +492,13 @@ window.apiClient = apiClient;
 			setFormError("editFormError", "Select a supplier");
 			return;
 		}
-		const name = selectedRow.children[0].textContent;
-		document.getElementById("deleteText").textContent =
-			`Delete supplier "${name}"?`;
-		document.getElementById("deleteSupplierModal").style.display = "flex";
+		openPasswordModal(() => {
+			const name = selectedRow.children[0].textContent;
+			document.getElementById("deleteText").textContent = `Delete supplier "${name}"?`;
+			document.getElementById("deleteSupplierModal").style.display = "flex";
+		});
 	};
+
 	window.closeDeleteSupplierModal = function () {
 		document.getElementById("deleteSupplierModal").style.display = "none";
 	};
@@ -535,4 +546,6 @@ window.apiClient = apiClient;
 		?.addEventListener("input", () => setFieldError("editNameError", ""));
 
 	document.addEventListener("DOMContentLoaded", loadSuppliers);
+
+
 })();

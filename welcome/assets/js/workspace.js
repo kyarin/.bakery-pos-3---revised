@@ -1,22 +1,21 @@
 (() => {
 	const [, role, page] = location.pathname.split("/");
 	const roles = { admin: "Administrator", manager: "Manager", worker: "Worker" };
-	const groups = [
-		["Overview", [
-			["dashboard.html", "Dashboard", "LayoutDashboard"],
-			["POS.html", "Sales & Point of Sale", "ShoppingBag"],
-		]],
-		["Management", [
-			["product_management.html", "Product Management", "Package"],
-			["supplier_management.html", "Supplier Management", "Truck"],
-			["inventory_management.html", "Inventory Management", "Boxes"],
-			["sales_reports.html", "Sales Report & Analytics", "ChartColumn"],
-		]],
-		["System", [
-			["user_management.html", "User Management", "Users"],
-			["audit_log.html", "Activity Audit Log", "History"],
-		]],
+	const pages = [
+		["dashboard.html", "Dashboard", "LayoutDashboard", "Dashboard"],
+		["POS.html", "Sales & Point of Sale", "ShoppingBag", "POS"],
+		["product_management.html", "Product Management", "Package", "Products"],
+		["supplier_management.html", "Supplier Management", "Truck", "Suppliers"],
+		["inventory_management.html", "Inventory Management", "Boxes", "Inventory"],
+		["sales_reports.html", "Sales Report & Analytics", "ChartColumn", "Reports"],
+		["user_management.html", "User Management", "Users", "Users"],
+		["audit_log.html", "Activity Audit Log", "History", "Audit log"],
 	];
+	const allowed = {
+		admin: pages,
+		manager: pages.slice(0, 6),
+		worker: pages.filter(([href]) => ["dashboard.html", "POS.html", "inventory_management.html"].includes(href)),
+	};
 
 	const shell = document.querySelector(".dashboard-container");
 	const main = shell.querySelector("main");
@@ -34,25 +33,44 @@
 	}
 
 	shell.insertAdjacentHTML("afterbegin", `
-		<aside id="navigation" class="sidebar">
-			<a class="brand" href="dashboard.html" aria-label="Golden Crumb Bakery">
-				<span class="brand-mark">${icon("Wheat")}</span>
-				<span>Golden Crumb<small>Bakery</small></span>
-			</a>
-			<nav aria-label="Main"></nav>
-			<div class="account">
-				<div><strong id="username"></strong><span>${roles[role]}</span></div>
-				<button class="logout-btn" title="Logout" aria-label="Logout">${icon("LogOut")}</button>
-			</div>
-		</aside>
-		<button class="shade" aria-label="Close menu" tabindex="-1"></button>
 		<header class="topbar">
-			<button class="menu-toggle" aria-controls="navigation" aria-label="Toggle menu"></button>
-			<h1></h1>
-			<time>${icon("CalendarDays")} ${new Date().toLocaleDateString("en-PH", {
-				weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Manila",
-			})}</time>
+			<div class="masthead">
+				<a class="brand" href="dashboard.html" aria-label="Golden Crumb Bakery">
+					<span class="brand-mark">${icon("Wheat")}</span>
+					<span>Golden Crumb<small>Bakery</small></span>
+				</a>
+				<h1></h1>
+				<time title="Manila time">${icon("CalendarDays")}<span></span><strong></strong></time>
+				<div class="account">
+					<button class="profile-btn" title="My account" aria-label="My account"><strong id="username"></strong><span>${roles[role]}</span></button>
+					<button class="logout-btn" title="Logout" aria-label="Logout">${icon("LogOut")}</button>
+				</div>
+			</div>
+			<nav id="navigation" class="page-tabs" aria-label="Main"></nav>
 		</header>`);
+
+	const clock = shell.querySelector(".masthead time");
+	const dateLabel = clock.querySelector("span");
+	const timeLabel = clock.querySelector("strong");
+	const dateFormat = new Intl.DateTimeFormat("en-PH", {
+		weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Manila",
+	});
+	const timeFormat = new Intl.DateTimeFormat("en-PH", {
+		hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Asia/Manila",
+	});
+	let clockTimer;
+	function updateClock() {
+		clearTimeout(clockTimer);
+		const now = new Date();
+		const date = dateFormat.format(now);
+		if (dateLabel.textContent !== date) dateLabel.textContent = date;
+		timeLabel.textContent = timeFormat.format(now);
+		clock.dateTime = now.toISOString();
+		if (!document.hidden) clockTimer = setTimeout(updateClock, 1000 - now.getMilliseconds());
+	}
+	updateClock();
+	document.addEventListener("visibilitychange", updateClock);
+	window.addEventListener("pageshow", updateClock);
 
 	const nav = shell.querySelector("nav");
 	// Keep column names beside their values when a table stacks on phones.
@@ -71,49 +89,19 @@
 		labelRows();
 		new MutationObserver(labelRows).observe(body, { childList: true });
 	}
-	for (const [group, links] of groups) {
-		if (group === "System" && role !== "admin") continue;
-		nav.insertAdjacentHTML("beforeend", `<h2>${group}</h2>`);
-		for (const [href, title, symbol] of links) {
-			if (role === "worker" && group === "Management" && href !== "inventory_management.html") continue;
-			const current = href === page;
-			if (current) {
-				shell.querySelector("h1").textContent = title;
-				document.title = title + " | Golden Crumb Bakery";
-			}
-			nav.insertAdjacentHTML("beforeend", `<a href="${href}" title="${title}"
-				${current ? 'aria-current="page"' : ""}>${icon(symbol)}<span>${title}</span></a>`);
+	for (const [href, title, symbol, label] of allowed[role]) {
+		const current = href.toLowerCase() === page.toLowerCase();
+		if (current) {
+			shell.querySelector("h1").textContent = title;
+			document.title = title + " | Golden Crumb Bakery";
 		}
+		nav.insertAdjacentHTML("beforeend", `<a href="${href}" title="${title}"
+			${current ? 'aria-current="page"' : ""}>${icon(symbol)}<span>${label}</span></a>`);
 	}
 
-	const toggle = shell.querySelector(".menu-toggle");
-	const sidebar = shell.querySelector(".sidebar");
-	const narrow = matchMedia("(max-width: 860px)");
-	function setMenu(open) {
-		shell.classList.toggle("drawer-open", narrow.matches && open);
-		shell.classList.toggle("compact", !narrow.matches && !open);
-		toggle.setAttribute("aria-expanded", String(open));
-		toggle.innerHTML = icon(narrow.matches ? "Menu" : "PanelLeft");
-		sidebar.inert = narrow.matches && !open;
-		main.inert = narrow.matches && open;
-		if (narrow.matches && open) sidebar.querySelector("[aria-current]").focus();
-	}
-	function resetMenu() {
-		setMenu(!narrow.matches && sessionStorage.getItem("compactNav") !== "yes");
-	}
-	resetMenu();
-	narrow.addEventListener("change", resetMenu);
-	toggle.onclick = () => {
-		const open = toggle.getAttribute("aria-expanded") !== "true";
-		setMenu(open);
-		if (!narrow.matches) sessionStorage.setItem("compactNav", open ? "no" : "yes");
-	};
-	shell.querySelector(".shade").onclick = () => setMenu(false);
-	document.addEventListener("keydown", (event) => {
-		if (event.key === "Escape" && shell.classList.contains("drawer-open")) {
-			setMenu(false);
-			toggle.focus();
-		}
+	// Keep the current page (and any open cart) intact on a repeated tab click.
+	nav.querySelector("[aria-current]")?.addEventListener("click", event => {
+		if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) event.preventDefault();
 	});
 })();
 
@@ -167,6 +155,10 @@
 		if (document.hidden) return disconnect();
 		if (stream || !window.EventSource) return;
 		stream = new EventSource("/api/changes");
+		stream.addEventListener("signed-out", () => {
+			disconnect();
+			window.dispatchEvent(new Event("session-ended"));
+		});
 		stream.onmessage = event => {
 			const next = JSON.parse(event.data);
 			if (previous) {
@@ -180,6 +172,7 @@
 	}
 
 	document.addEventListener("visibilitychange", connect);
+	document.querySelector(".logout-btn").addEventListener("click", disconnect);
 	window.addEventListener("pagehide", disconnect);
 	window.addEventListener("pageshow", connect);
 	connect();

@@ -4,6 +4,7 @@
 	"description": "Unified bakery POS website + Node.js CRUD API with CSV/JSON/XML integration",
 	"main": "server.js",
 	"scripts": {
+		"test": "node --test tests/checkout.test.js tests/auth.test.js",
 		"start": "node server.js",
 		"dev": "nodemon server.js"
 	},

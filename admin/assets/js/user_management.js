@@ -406,8 +406,8 @@ window.apiClient = apiClient;
 				setFieldError("confirmPasswordError", "Passwords do not match");
 				return;
 			}
-			if (newPassword.length < 6) {
-				setFieldError("newPasswordError", "Password must be 6+ chars");
+			if (newPassword.length < 8) {
+				setFieldError("newPasswordError", "Password must be 8+ chars");
 				return;
 			}
 			try {
@@ -415,7 +415,7 @@ window.apiClient = apiClient;
 					password: newPassword,
 				});
 				await loadUsers();
-				closePasswordModal();
+				closeResetPasswordModal();
 			} catch (err) {
 				setFormError(
 					"passwordFormError",
@@ -505,36 +505,7 @@ window.apiClient = apiClient;
 			}
 		} catch (e) {}
 
-	let passwordCallback = null;
 
-		window.openPasswordModal = function (callback) {
-			passwordCallback = callback;
-			document.getElementById("adminPasswordInput").value = "";
-			document.getElementById("adminPasswordError").textContent = "";
-			document.getElementById("passwordConfirmModal").style.display = "flex";
-		};
-
-		window.closePasswordModal = function () {
-			document.getElementById("passwordConfirmModal").style.display = "none";
-		};
-
-		window.confirmAdminPassword = function () {
-			const input = document.getElementById("adminPasswordInput").value.trim();
-			const err = document.getElementById("adminPasswordError");
-
-			if (input !== "admin123") {
-				err.textContent = "Incorrect admin password.";
-				return;
-			}
-
-			err.textContent = "";
-			closePasswordModal();
-
-			if (typeof passwordCallback === "function") {
-				passwordCallback();
-				passwordCallback = null;
-			}
-		};
 	});
 })();
 

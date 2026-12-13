@@ -19,6 +19,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	const errEl = document.getElementById("loginError");
 
+	if (errEl && new URLSearchParams(location.search).has("expired")) {
+		errEl.textContent = "Your session ended. Please sign in again.";
+		errEl.style.display = "block";
+	}
 	f.addEventListener("submit", async (e) => {
 		e.preventDefault();
 

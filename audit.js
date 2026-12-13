@@ -1,5 +1,6 @@
 const { isDeepStrictEqual } = require("node:util");
 const db = require("./db");
+const changes = require("./changes");
 
 const resources = {
 	products: "Product",
@@ -66,40 +67,77 @@ function describe(resource, row, before, input) {
 	return parts.join(" · ");
 }
 
+// Resolve a delivery under the same row lock used by checkout and the audit entry.
+async function receiveStock(connection, before, input) {
+	const qty = input.stock_in;
+	const location = input.location_id ?? before.location_id;
+	const [[row]] = await connection.query(`SELECT CAST(expiry_date AS CHAR) AS expiry,
+		CAST(DATE(UTC_TIMESTAMP() + INTERVAL 8 HOUR) AS CHAR) AS today
+		FROM inventory WHERE id = ?`, [before.id]);
+	const expiry = input.expiry_date ?? row.expiry;
+	if (!Number.isInteger(qty) || qty <= 0 || qty > 2147483647 ||
+		(expiry !== null && (typeof expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(expiry) ||
+			expiry < row.today || !Number.isFinite(Date.parse(expiry)) ||
+			new Date(expiry).toISOString().slice(0, 10) !== expiry))) {
+		throw new RangeError("Enter a positive whole quantity and a valid, unexpired date for this delivery.");
+	}
+	if (expiry !== row.expiry || location !== before.location_id) {
+		return db.insert("inventory", {
+			product_id: before.product_id, location_id: location, quantity: qty,
+			expiry_date: expiry, reorder_level: before.reorder_level,
+		}, connection);
+	}
+	return db.update("inventory", before.id, { quantity: Number(before.quantity) + qty }, connection);
+}
+
 async function change(req, resource, operation, input) {
 	const id = req.params.id;
 	const audited = req.session.role === "admin" && Object.hasOwn(resources, resource);
-	const connection = audited ? await db.getPool().getConnection() : db.getPool();
+	const transaction = audited || resource === "users" || resource === "inventory";
+	const connection = transaction ? await db.getPool().getConnection() : db.getPool();
 	try {
-		if (audited) await connection.beginTransaction();
+		if (transaction) await connection.beginTransaction();
 		let before;
-		if (audited && operation !== "created") {
+		if (transaction && operation !== "created") {
 			before = await db.readOne(resource, id, connection, true);
 		}
 		let row;
 		if (operation === "created") row = await db.insert(resource, input, connection);
-		if (operation === "updated") row = await db.update(resource, id, input, connection);
+		if (operation === "updated" && resource === "inventory" && Object.hasOwn(input, "stock_in")) {
+			if (before) {
+				row = await receiveStock(connection, before, input);
+				if (row.id !== before.id) {
+					operation = "created";
+					before = undefined;
+				}
+			}
+		} else if (operation === "updated") row = await db.update(resource, id, input, connection);
 		if (operation === "deleted") row = await db.remove(resource, id, connection);
+		const revoke = resource === "users" && before && row && (operation === "deleted" ||
+			before.role !== row.role || before.locked !== row.locked || before.password !== row.password);
+		if (revoke && operation !== "deleted") {
+			await connection.query(`UPDATE users SET session_version = session_version + 1,
+				failed_attempts = 0, blocked_until = NULL WHERE id = ?`, [row.id]);
+		}
 		if (audited) {
 			if (row && (operation !== "updated" || !isDeepStrictEqual(before, row))) {
 				const details = describe(resource, row, operation === "updated" ? before : null, input);
 				await record(req, resources[resource] + " " + operation, details, connection);
 			}
-			await connection.commit();
 		}
+		if (transaction) await connection.commit();
+		if (revoke) changes.endUser(row.id);
 		return row;
 	} catch (error) {
-		if (audited) await connection.rollback();
+		if (transaction) await connection.rollback();
 		throw error;
 	} finally {
-		if (audited) connection.release();
+		if (transaction) connection.release();
 	}
 }
 
 async function list(req, res) {
-	if (req.session.role !== "admin" || !req.session.user) return res.sendStatus(403);
-	const actor = await db.readOne("users", req.session.user.id);
-	if (!actor || actor.locked || actor.role !== "admin") return res.sendStatus(403);
+	if (req.actor.role !== "admin") return res.status(403).json({ error: "Administrator access required." });
 	const query = String(req.query.q || "").trim().slice(0, 150);
 	const [rows] = await db.getPool().execute(
 		`SELECT created_at, actor_id, actor, action, details, ip_address

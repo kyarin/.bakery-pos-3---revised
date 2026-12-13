@@ -4,7 +4,7 @@ document.addEventListener("click", (event) => {
 	if (!backdrop.matches(".modal")) return;
 
 	const close = backdrop.querySelector(
-		'.close-btn, .close, button[onclick="closePasswordModal()"]',
+		'.close-btn, .close',
 	);
 	close?.click();
 });

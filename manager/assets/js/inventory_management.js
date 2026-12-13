@@ -820,14 +820,7 @@ window.apiClient = apiClient;
 				const location = el("#addStockLocation")?.value || undefined;
 				const expiry = el("#addStockExpiry")?.value || undefined;
 
-				const item = await apiClient.getOne("inventory", invId);
-				if (!item) {
-					setFormError("addStockFormError", "Inventory item not found");
-					return;
-				}
-				const newQty = Number(item.quantity || 0) + qty;
-
-				const payload = { quantity: newQty };
+				const payload = { stock_in: qty };
 				if (expiry) {
 					const sel = new Date(expiry);
 					const now = new Date();

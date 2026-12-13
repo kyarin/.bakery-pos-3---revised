@@ -214,41 +214,25 @@ async function insert(resource, obj, pool = getPool()) {
 			else if ("status" in obj)
 				incomingLocked =
 					String(obj.status || "").toLowerCase() === "active" ? 0 : 1;
-			try {
-				
-				const [res] = await pool.query(
-					`INSERT INTO users (username, password, role, fullName, email, locked) VALUES (?, ?, ?, ?, ?, ?)`,
-					[
-						username,
-						password,
-						role || "worker",
-						fullName || "",
-						email || "",
-						incomingLocked,
-					],
-				);
-				return Object.assign({
-					id: res.insertId,
+			const [res] = await pool.query(
+				`INSERT INTO users (username, password, role, fullName, email, locked) VALUES (?, ?, ?, ?, ?, ?)`,
+				[
 					username,
-					role: role || "worker",
-					fullName,
-					email,
-					locked: incomingLocked,
-				});
-			} catch (e) {
-				
-				const [res] = await pool.query(
-					`INSERT INTO users (username, password, role, fullName, email) VALUES (?, ?, ?, ?, ?)`,
-					[username, password, role || "worker", fullName || "", email || ""],
-				);
-				return Object.assign({
-					id: res.insertId,
-					username,
-					role: role || "worker",
-					fullName,
-					email,
-				});
-			}
+					password,
+					role || "worker",
+					fullName || "",
+					email || "",
+					incomingLocked,
+				],
+			);
+			return Object.assign({
+				id: res.insertId,
+				username,
+				role: role || "worker",
+				fullName,
+				email,
+				locked: incomingLocked,
+			});
 		}
 		case "categories": {
 			const { name } = obj;
@@ -453,26 +437,10 @@ async function update(resource, id, obj, pool = getPool()) {
 			);
 			if (fields.length === 0) return readOne(resource, id, pool);
 			vals.push(id);
-			try {
-				await pool.query(
-					`UPDATE users SET ${fields.join(", ")} WHERE id = ?`,
-					vals,
-				);
-			} catch (e) {
-				
-				const allowed = ["username", "password", "role", "fullName", "email"];
-				const f2 = [];
-				const v2 = [];
-				allowed.forEach((k) => {
-					if (k in obj) {
-						f2.push(`${k} = ?`);
-						v2.push(obj[k]);
-					}
-				});
-				if (f2.length === 0) return readOne(resource, id, pool);
-				v2.push(id);
-				await pool.query(`UPDATE users SET ${f2.join(", ")} WHERE id = ?`, v2);
-			}
+			await pool.query(
+				`UPDATE users SET ${fields.join(", ")} WHERE id = ?`,
+				vals,
+			);
 			return readOne(resource, id, pool);
 		}
 		case "inventory": {

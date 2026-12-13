@@ -637,37 +637,6 @@ document.addEventListener("click", async (e) => {
 		}
 	}
 
-	let passwordCallback = null;
-
-	window.openPasswordModal = function (callback) {
-		passwordCallback = callback;
-		document.getElementById("adminPasswordInput").value = "";
-		document.getElementById("adminPasswordError").textContent = "";
-		document.getElementById("passwordConfirmModal").style.display = "flex";
-	};
-
-	window.closePasswordModal = function () {
-		document.getElementById("passwordConfirmModal").style.display = "none";
-	};
-
-	window.confirmAdminPassword = function () {
-		const input = document.getElementById("adminPasswordInput").value.trim();
-		const err = document.getElementById("adminPasswordError");
-
-		if (input !== "admin123") {
-			err.textContent = "Incorrect admin password.";
-			return;
-		}
-
-		err.textContent = "";
-		closePasswordModal();
-
-		if (typeof passwordCallback === "function") {
-			passwordCallback();
-			passwordCallback = null;
-		}
-	};
-
 	window.onBakeryChange(["products", "categories", "suppliers"], async changed => {
 		if (changed.has("categories")) {
 			const filter = el("#filterCategory");

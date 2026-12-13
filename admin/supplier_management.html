@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 	<head>
+		<style>@view-transition { navigation: auto; }</style>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Golden Crumb Bakery</title>
@@ -219,21 +220,8 @@
 			</div>
 		</div>
 
-		<div id="passwordConfirmModal" class="modal">
-			<div class="modal-content small-modal">
-				<h3>Admin Confirmation</h3>
-				<p>Please enter the admin password to continue.</p>
-
-				<input type="password" id="adminPasswordInput" placeholder="Enter password" />
-				<div id="adminPasswordError" class="error"></div>
-
-				<div class="modal-actions">
-					<button class="btn" onclick="closePasswordModal()">Cancel</button>
-					<button class="btn btn-primary" onclick="confirmAdminPassword()">Confirm</button>
-				</div>
-			</div>
-	</div>
 		<script src="/assets/js/modals.js"></script>
+		<script src="/assets/js/account.js"></script>
 		<script src="/assets/js/workspace.js"></script>
 		<script src="/admin/assets/js/header.js"></script>
 		<script src="/admin/assets/js/supplier_management.js"></script>

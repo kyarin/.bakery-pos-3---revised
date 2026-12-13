@@ -9,19 +9,6 @@ const apiClient = {
 		if (!res.ok) throw new Error(await res.text());
 		return res.json();
 	},
-	async create(route, body) {
-		const res = await fetch(`${this.base}/${route}`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(body),
-		});
-		if (res.status === 401) {
-			window.location.href = "/login.html";
-			return null;
-		}
-		if (!res.ok) throw new Error(await res.text());
-		return res.json();
-	},
 };
 window.apiClient = apiClient;
 
@@ -55,35 +42,18 @@ window.apiClient = apiClient;
 		e.textContent = msg && msg.error ? msg.error : String(msg);
 		e.classList.add("active");
 	}
-	function getErrorMessage(err) {
-		if (!err) return "";
-		if (err instanceof Error && err.message) {
-			try {
-				const p = JSON.parse(err.message);
-				return p.error || p.message || err.message;
-			} catch (e) {}
-			return err.message;
-		}
-		if (typeof err === "string") return err;
-		if (typeof err === "object")
-			return err.error || err.message || JSON.stringify(err);
-		return String(err);
-	}
-
 	window.onBakeryChange(["products", "inventory", "categories", "sales"], loadProducts);
 
 	async function loadProducts() {
 		const grid = el(".product-grid");
 		if (grid) grid.setAttribute("aria-busy", "true");
 		try {
-			products = (await apiClient.getAll("products")) || [];
-			categories = (await apiClient.getAll("categories")) || [];
-			const inv = (await apiClient.getAll("inventory")) || [];
-			productStock = {};
-			inv.forEach((r) => {
-				const pid = String(r.product_id || "");
-				productStock[pid] = (productStock[pid] || 0) + Number(r.quantity || 0);
-			});
+			const [catalog, groups] = await Promise.all([
+				apiClient.getAll("pos-catalog"), apiClient.getAll("categories"),
+			]);
+			products = catalog;
+			categories = groups;
+			productStock = Object.fromEntries(products.map(p => [p.id, Number(p.available)]));
 
 			if ((!categories || categories.length === 0) && products.length) {
 				const map = {};
@@ -211,20 +181,6 @@ window.apiClient = apiClient;
 		if (checkoutBtn) checkoutBtn.disabled = !hasItems;
 	}
 
-	async function refreshInventoryFromServer() {
-		try {
-			const invRows = (await apiClient.getAll("inventory")) || [];
-			productStock = {};
-			invRows.forEach((r) => {
-				const pid = String(r.product_id || "");
-				productStock[pid] = (productStock[pid] || 0) + Number(r.quantity || 0);
-			});
-			renderProducts(products);
-		} catch (e) {
-			console.warn("refreshInventory failed", e);
-		}
-	}
-
 	function addToCart(item) {
 		const pid = String(item.id);
 		const avail = Number(productStock[pid] || 0);
@@ -284,6 +240,8 @@ window.apiClient = apiClient;
 					Number(productStock[pid] || 0) + Number(item.qty || 0);
 			});
 			cart = [];
+			checkoutId = null;
+			resetPayment();
 			renderCart();
 			renderProducts(products);
 		}
@@ -293,6 +251,7 @@ window.apiClient = apiClient;
 				return;
 			}
 			const modal = el("#checkoutModal");
+			finalTotal();
 			if (modal) modal.style.display = "flex";
 		}
 	});
@@ -301,138 +260,140 @@ window.apiClient = apiClient;
 		const v = ev.target.value;
 		el("#cashInputContainer").style.display = v === "cash" ? "block" : "none";
 	});
-	el("#resetBtn")?.addEventListener("click", () => {
+	let submitting = false;
+	let checkoutId;
+
+	function finalTotal() {
+		const gross = cart.reduce((sum, item) => sum + Math.round(item.price * 100) * item.qty, 0);
+		const discounted = (el("#discountType")?.value || "none") !== "none";
+		const amount = (gross - (discounted ? Math.round(gross / 5) : 0)) / 100;
+		if (el("#discountType")) {
+			el("#discountIdContainer").style.display = discounted ? "block" : "none";
+			el("#checkoutFinalTotalContainer").style.display = discounted ? "block" : "none";
+			el("#checkoutFinalTotal").textContent = amount.toFixed(2);
+		}
+		return amount;
+	}
+
+	function resetPayment() {
 		el("#paymentMethod").value = "";
 		el("#cashAmount").value = "";
+		el("#cashInputContainer").style.display = "none";
+		if (el("#discountType")) {
+			el("#discountType").value = "none";
+			el("#discountId").value = "";
+		}
+		finalTotal();
 		setFormError("checkoutFormError", "");
-	});
+	}
 
+	function showReceipt({ sale, items }) {
+		const money = value => Number(value).toFixed(2);
+		el("#receiptNumber").textContent = sale.receipt_no;
+		el("#receiptDate").textContent = new Date(sale.date).toLocaleString();
+		el("#receiptCashier").textContent = el("#username")?.textContent || "";
+		const body = el("#receiptItems tbody");
+		body.replaceChildren();
+		for (const item of items) {
+			const product = products.find(p => p.id === item.product_id);
+			const entry = cart.find(c => c.id === item.product_id);
+			const row = body.insertRow();
+			const values = [entry?.name || product?.name, product?.sku || "", item.quantity, "₱" + money(item.price)];
+			if (el("#receiptSubtotal")) values.push("₱" + money(item.total));
+			for (const value of values) row.insertCell().textContent = value;
+		}
+		el("#receiptTotal").textContent = money(sale.total);
+		el("#receiptMethod").textContent = sale.payment_method.toUpperCase();
+		el("#receiptPaid").textContent = money(sale.amount_paid);
+		el("#receiptChange").textContent = money(sale.change_due);
+		el("#changeInfo").style.display = sale.payment_method === "cash" ? "block" : "none";
+		if (el("#receiptSubtotal")) {
+			const net = Math.round(Number(sale.total) * 100 / 1.12) / 100;
+			el("#receiptSubtotal").textContent = money(net);
+			el("#receiptVAT").textContent = money(sale.total - net);
+			el("#receiptDiscount").textContent = money(sale.discount_amount);
+			const id = el("#discountId").value.trim();
+			el("#receiptDiscountId").textContent = id;
+			el("#receiptDiscountIdContainer").style.display = sale.discount_type !== "none" && id ? "block" : "none";
+		}
+		el("#checkoutModal").style.display = "none";
+		el("#receiptModal").style.display = "flex";
+	}
+
+	el("#discountType")?.addEventListener("change", finalTotal);
+	el("#resetBtn")?.addEventListener("click", resetPayment);
 	el("#completeBtn")?.addEventListener("click", async () => {
-		const btn = el("#completeBtn");
+		if (submitting || !cart.length) return;
+		const method = el("#paymentMethod").value;
+		if (!method) return setFormError("checkoutFormError", "Choose a payment method.");
+		const total = finalTotal();
+		const cash = el("#cashAmount").value;
+		if (method === "cash" && (!cash || Number(cash) < total)) {
+			return setFormError("checkoutFormError", "Insufficient cash.");
+		}
+
+		// Keep this ID on an uncertain network result so a retry returns the same receipt.
+		checkoutId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+		const payload = {
+			checkout_id: checkoutId, payment_method: method,
+			cash_received: method === "cash" ? cash : null,
+			discount_type: el("#discountType")?.value || "none", total,
+			items: cart.map(c => ({ product_id: c.id, quantity: c.qty, price: c.price })),
+		};
+		submitting = true;
+		const controls = qAll("#checkoutModal button, #checkoutModal select, #checkoutModal input");
+		controls.forEach(control => control.disabled = true);
+		el("#completeBtn").setAttribute("aria-busy", "true");
+		el("#checkoutSpinner").style.display = "inline-block";
+		setFormError("checkoutFormError", "");
 		try {
-			const method = el("#paymentMethod").value;
-			if (!method) {
-				setFormError("checkoutFormError", "Choose payment method");
+			const response = await fetch("/api/sales", {
+				method: "POST", headers: { "Content-Type": "application/json" },
+				signal: AbortSignal.timeout(30000),
+				body: JSON.stringify(payload),
+			});
+			if (response.status === 401) return setFormError("checkoutFormError", "Session expired. Sign in again.");
+			const result = await response.json();
+			if (!response.ok) {
+				if (response.status === 400 || response.status === 409) checkoutId = null;
+				setFormError("checkoutFormError", result.error || "Checkout failed. Retry the same order.");
 				return;
 			}
-			const total = Number(
-				document.getElementById("checkoutTotal").textContent || "0",
-			);
-			let cash = null;
-			if (method === "cash") {
-				cash = Number(el("#cashAmount").value || 0);
-				if (isNaN(cash) || cash < total) {
-					setFormError("checkoutFormError", "Insufficient cash");
-					return;
-				}
-			}
-
-			const items = cart.map((c) => ({
-				product_id: c.id,
-				quantity: c.qty,
-				price: c.price,
-				total: Number(c.price || 0) * Number(c.qty || 0),
-			}));
-
-			if (btn) {
-				btn.disabled = true;
-				const spinner = el("#checkoutSpinner");
-				if (spinner) spinner.style.display = "inline-block";
-				btn.setAttribute("aria-busy", "true");
-			}
-
-			const payload = { items, total: total, date: new Date().toISOString() };
-			const res = await apiClient.create("sales", payload);
-
-			try {
-				const appliedItems =
-					res && res.items && Array.isArray(res.items) && res.items.length
-						? res.items
-						: items;
-				appliedItems.forEach((it) => {
-					const pid = String(it.product_id || it.productId || it.id || "");
-					const qty = Number(it.quantity || it.qty || 0);
-					if (!pid) return;
-					productStock[pid] = Math.max(0, Number(productStock[pid] || 0) - qty);
-				});
-				renderProducts(products);
-			} catch (e) {
-				console.warn("optimistic local decrement failed", e);
-			}
-
-			await refreshInventoryFromServer();
-
-			el("#receiptNumber").textContent =
-				res && res.sale && res.sale.receipt_no
-					? res.sale.receipt_no
-					: res.receipt_no || "";
-			el("#receiptDate").textContent = new Date().toLocaleString();
-			const rtbody = document.querySelector("#receiptItems tbody");
-			rtbody.innerHTML = "";
-			let rtotal = 0;
-			items.forEach((it) => {
-				const prod = products.find((p) => p.id === it.product_id) || {};
-				const tr = document.createElement("tr");
-				tr.innerHTML = `<td>${escapeHtml(prod.name || "")}</td><td>${escapeHtml(prod.sku || "")}</td><td>${it.quantity}</td><td>₱${it.price.toFixed(2)}</td>`;
-				rtbody.appendChild(tr);
-				rtotal += it.total;
-			});
-			el("#receiptTotal").textContent = Number(rtotal).toFixed(2);
-			
-			const methodEl = el("#receiptMethod");
-			const paidEl = el("#receiptPaid");
-			if (methodEl)
-				methodEl.textContent = method ? String(method).toUpperCase() : "";
-			if (paidEl)
-				paidEl.textContent =
-					cash !== null ? Number(cash).toFixed(2) : Number(rtotal).toFixed(2);
-			if (cash !== null) {
-				el("#receiptChange").textContent = (cash - total).toFixed(2);
-				el("#changeInfo").style.display = "block";
-			} else {
-				el("#changeInfo").style.display = "none";
-			}
-			
-			try {
-				const rc = el("#receiptCashier");
-				if (rc && (!rc.textContent || rc.textContent.trim() === "")) {
-					const r = await fetch("/api/auth/me");
-					if (r && r.ok) {
-						const j = await r.json();
-						const user = j && j.user ? j.user : j;
-						const name =
-							(user && (user.fullName || user.name || user.username)) || "";
-						if (name) rc.textContent = name;
-					}
-				}
-			} catch (e) {}
+			showReceipt(result);
+			checkoutId = null;
 			cart = [];
 			renderCart();
-			el("#checkoutModal").style.display = "none";
-			el("#receiptModal").style.display = "flex";
+			resetPayment();
 		} catch (err) {
-			await refreshInventoryFromServer();
-			setFormError(
-				"checkoutFormError",
-				getErrorMessage(err) || "Checkout failed",
-			);
+			setFormError("checkoutFormError", "Could not confirm payment. Retry the same order to retrieve its receipt.");
 		} finally {
-			if (btn) {
-				btn.disabled = false;
-				const spinner = el("#checkoutSpinner");
-				if (spinner) spinner.style.display = "none";
-				btn.removeAttribute("aria-busy");
-			}
+			submitting = false;
+			controls.forEach(control => control.disabled = false);
+			el("#completeBtn").setAttribute("aria-busy", "false");
+			el("#checkoutSpinner").style.display = "none";
+			loadProducts();
 		}
 	});
 
 	el("#closeCheckout")?.addEventListener("click", () => {
-		el("#checkoutModal").style.display = "none";
+		if (!submitting) el("#checkoutModal").style.display = "none";
 	});
 
 	el("#closeReceipt")?.addEventListener("click", () => {
 		el("#receiptModal").style.display = "none";
 	});
+	// Print receipt function
+	el("#printReceiptBtn")?.addEventListener("click", () => {
+		// Hide modal close button before printing
+		const closeBtn = el("#closeReceipt");
+		if (closeBtn) closeBtn.style.display = "none";
+
+		window.print();
+
+		// Show close button again after printing
+		if (closeBtn) closeBtn.style.display = "inline";
+	});
+
 
 	document.addEventListener("keydown", (ev) => {
 		if (ev.key === "Escape") {

@@ -50,7 +50,7 @@ async function initReportsPage() {
 		const [products, categories, users] = await Promise.all([
 			apiClient.getAll("products"),
 			apiClient.getAll("categories"),
-			apiClient.getAll("users"),
+			apiClient.getAll("cashiers"),
 		]);
 
 		const filters = ["productFilter", "categoryFilter", "cashierFilter"]
@@ -76,14 +76,8 @@ async function initReportsPage() {
 
 		const cashierSel = document.getElementById("cashierFilter");
 		if (cashierSel && Array.isArray(users)) {
-			cashierSel.innerHTML =
-				'<option value="">All Cashiers</option>' +
-				users
-					.map(
-						(u) =>
-							`<option value="${u.id}">${u.fullName || u.username}</option>`,
-					)
-					.join("");
+			cashierSel.replaceChildren(new Option("All Cashiers", ""));
+			for (const user of users) cashierSel.add(new Option(user.fullName || user.username, user.id));
 		}
 
 		filters.forEach((select, i) => {
@@ -223,7 +217,7 @@ window.generateReport = async function () {
 			apiClient.getAll("sales"),
 			apiClient.getAll("sales_items"),
 			apiClient.getAll("products"),
-			apiClient.getAll("users"),
+			apiClient.getAll("cashiers"),
 			apiClient.getAll("categories"),
 		]);
 
@@ -373,7 +367,8 @@ window.generateReport = async function () {
 					const cashierCounts = Object.keys(byDate[date].cashiers)
 						.map((k) => userMap[String(k)] || String(k))
 						.join(", ");
-					row.innerHTML = `<td>${new Date(date).toLocaleDateString()}</td><td>${byDate[date].transactions}</td><td>₱${byDate[date].total.toFixed(2)}</td><td>₱${byDate[date].profit.toFixed(2)}</td><td>${cashierCounts}</td>`;
+					row.innerHTML = `<td>${new Date(date).toLocaleDateString()}</td><td>${byDate[date].transactions}</td><td>₱${byDate[date].total.toFixed(2)}</td><td>₱${byDate[date].profit.toFixed(2)}</td><td></td>`;
+					row.lastElementChild.textContent = cashierCounts;
 					dailyTbody.appendChild(row);
 				});
 		}
