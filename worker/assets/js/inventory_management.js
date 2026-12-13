@@ -78,6 +78,18 @@ async function setAddStockSubmitStateBySupplierLabel(label) {
 	}
 }
 
+	window.onBakeryChange(["inventory", "products", "categories", "suppliers", "locations", "sales"], async changed => {
+		if (changed.has("locations") || changed.has("categories")) {
+			const filters = [el("#filterCategory"), el("#filterLocation")].filter(Boolean);
+			const values = filters.map(select => select.value);
+			await populateFilters();
+			filters.forEach((select, i) => {
+				if (Array.from(select.options).some(o => o.value === values[i])) select.value = values[i];
+			});
+		}
+		await renderInventoryTable();
+	});
+
 	async function renderInventoryTable() {
 		try {
 			const tbody = el("table tbody");
@@ -221,19 +233,19 @@ async function setAddStockSubmitStateBySupplierLabel(label) {
 		});
 		if (low.length === 0) {
 			alerts.innerHTML =
-				"<h3>⚠️ Low-Stock Alerts</h3><p>✅ All stocks are sufficient!</p>";
+				"<h3>Low-Stock Alerts</h3><p>All stocks are sufficient!</p>";
 			return;
 		}
 		const html = low
 			.map((r) => {
 				const name = r.children[0].textContent.trim();
 				const stock = r.querySelector(".quantity-display").textContent.trim();
-				const reorder = r.children[3].textContent.trim();
+				const reorder = r.children[4].textContent.trim();
 				const id = r.dataset.id || "";
 				return `<div class="alert-item"><div class="alert-content"><strong>${escapeHtml(name)}</strong><p>Current Stock: ${escapeHtml(stock)} units | Restock Threshold: ${escapeHtml(reorder)} units</p></div><button class="btn btn-warning btn-sm add-stock-alert" data-product="${escapeHtml(name)}" data-inv-id="${escapeHtml(id)}">+ Add Stock</button></div>`;
 			})
 			.join("");
-		alerts.innerHTML = `<h3>⚠️ Low-Stock Alerts</h3>${html}`;
+		alerts.innerHTML = `<h3>Low-Stock Alerts</h3>${html}`;
 	}
 
 	async function populateFilters() {

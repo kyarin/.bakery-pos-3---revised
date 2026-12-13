@@ -70,6 +70,8 @@ window.apiClient = apiClient;
 		return String(err);
 	}
 
+	window.onBakeryChange(["products", "inventory", "categories", "sales"], loadProducts);
+
 	async function loadProducts() {
 		const grid = el(".product-grid");
 		if (grid) grid.setAttribute("aria-busy", "true");
@@ -93,8 +95,15 @@ window.apiClient = apiClient;
 				categories = Object.values(map);
 			}
 
+			// Server stock still includes items reserved in this unsaved cart.
+			for (const item of cart) {
+				productStock[item.id] = (productStock[item.id] || 0) - Number(item.qty);
+			}
+			const active = el(".category-btn.active")?.dataset.categoryId;
 			renderCategoryButtons();
-			renderProducts(products);
+			const button = active && Array.from(qAll(".category-btn")).find(b => b.dataset.categoryId === active);
+			if (button) button.click();
+			else renderProducts(products);
 			if (!products || products.length === 0) {
 				if (grid)
 					grid.innerHTML = '<div class="empty">No products available</div>';
@@ -124,6 +133,7 @@ window.apiClient = apiClient;
 		categories.forEach((c) => {
 			const b = document.createElement("button");
 			b.className = "category-btn";
+			b.dataset.categoryId = c.id;
 			b.textContent = c.name || String(c);
 			b.dataset.cid = c.id || c.name;
 			b.addEventListener("click", () => {

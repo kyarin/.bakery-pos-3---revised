@@ -4,72 +4,14 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Golden Crumb Bakery</title>
-		<link
-			rel="stylesheet"
-			href="/manager/assets/css/inventory-management.css"
-		/>
-		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-		/>
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-			rel="stylesheet"
-		/>
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="/assets/css/workspace.css" />
 	</head>
 	<body>
 		<div class="dashboard-container">
-			<header class="topbar">
-				<h1>GOLDEN CRUMB BAKERY</h1>
-				<div class="user-info">
-					<span id="username"></span>
-					<i class="fa fa-user"></i>
-				</div>
-			</header>
-
-			<aside class="sidebar">
-				<ul>
-					<li><a href="dashboard.html">Dashboard</a></li>
-					<li>
-						<a href="product_management.html">Product Management</a>
-					</li>
-					<li>
-						<a href="supplier_management.html">Supplier Management</a>
-					</li>
-					<li class="active">
-						<a href="inventory_management.html">Inventory Management</a>
-					</li>
-					<li><a href="POS.html">Sales & Point of Sale</a></li>
-					<li>
-						<a href="sales_reports.html">Sales Report & Analytics</a>
-					</li>
-				</ul>
-
-				<div class="logout-container">
-					<button class="logout-btn">Logout</button>
-				</div>
-			</aside>
-
 			<main class="main-content">
-				<div class="page-header">
-					<div>
-						<h2>📦 Inventory Management</h2>
-					</div>
-					<div class="header-info">
-						<p>
-							<strong>Manager:</strong>
-							<span id="managerName">Admin User</span>
-						</p>
-						<p>
-							<strong>Date:</strong>
-							<span id="currentDate"></span>
-						</p>
-					</div>
-				</div>
-
 				<div class="alerts-section">
-					<h3>⚠️ Low-Stock Alerts</h3>
+					<h3>Low-Stock Alerts</h3>
 					<p>Loading...</p>
 				</div>
 
@@ -97,7 +39,7 @@
 					<button id="inventorySearchBtn" class="btn">Search</button>
 					<div class="action-buttons" style="margin-left: auto">
 						<button id="createInventoryBtn" class="btn add">
-							➕ Create Inventory Row
+							Create Inventory Row
 						</button>
 						<button
 							id="manageLocationsBtn"
@@ -111,7 +53,7 @@
 
 				<div class="inventory-table-section">
 					<div class="table-header">
-						<h3>📋 Inventory List</h3>
+						<h3>Inventory List</h3>
 					</div>
 					<div class="table-container">
 						<table class="table-responsive">
@@ -138,7 +80,7 @@
 		<div class="modal" id="addStockModal">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h2>➕ Add Stock</h2>
+					<h2>Add Stock</h2>
 					<button class="close-btn">×</button>
 				</div>
 				<div class="modal-body">
@@ -200,7 +142,7 @@
 		<div class="modal" id="manageLocationsModal">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h2>📍 Manage Locations</h2>
+					<h2>Manage Locations</h2>
 					<button class="close-btn">×</button>
 				</div>
 				<div class="modal-body">
@@ -256,7 +198,7 @@
 		<div class="modal" id="createInventoryModal">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h2>➕ Create Inventory Row</h2>
+					<h2>Create Inventory Row</h2>
 					<button class="close-btn">×</button>
 				</div>
 				<div class="modal-body">
@@ -304,7 +246,7 @@
 		<div class="modal" id="deductStockModal">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h2>➖ Deduct Stock</h2>
+					<h2>Deduct Stock</h2>
 					<button class="close-btn">×</button>
 				</div>
 				<div class="modal-body">
@@ -349,7 +291,7 @@
 		<div class="modal" id="editProductModal">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h2>✏️ Edit Restock Threshold</h2>
+					<h2>Edit Restock Threshold</h2>
 					<button class="close-btn">×</button>
 				</div>
 				<div class="modal-body">
@@ -375,6 +317,8 @@
 			</div>
 		</div>
 
+		<script src="/assets/js/modals.js"></script>
+		<script src="/assets/js/workspace.js"></script>
 		<script src="/manager/assets/js/header.js"></script>
 		<script src="/manager/assets/js/inventory_management.js"></script>
 	</body>

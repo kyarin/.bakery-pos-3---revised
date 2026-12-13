@@ -156,7 +156,7 @@ window.apiClient = apiClient;
 			else if (res && Array.isArray(res.users)) usersData = res.users;
 			else if (res && Array.isArray(res.data)) usersData = res.data;
 			else usersData = [];
-			renderUsersTable();
+			window.searchUsers();
 			await updateStatistics();
 		} catch (err) {
 			console.error("loadUsers", err);
@@ -464,6 +464,8 @@ window.apiClient = apiClient;
 		?.addEventListener("keypress", function (e) {
 			if (e.key === "Enter") document.getElementById("searchBtn")?.click();
 		});
+
+	window.onBakeryChange(["users"], loadUsers);
 
 	window.searchUsers = function () {
 		const searchInput = document.getElementById("searchInput");

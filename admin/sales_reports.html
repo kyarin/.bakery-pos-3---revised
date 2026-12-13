@@ -4,59 +4,12 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Golden Crumb Bakery</title>
-		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
-		<link rel="stylesheet" href="/admin/assets/css/sales-reports.css" />
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-		/>
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-			rel="stylesheet"
-		/>
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="/assets/css/workspace.css" />
 	</head>
 	<body>
 		<div class="dashboard-container">
-			<header class="topbar">
-				<h1>GOLDEN CRUMB BAKERY</h1>
-				<div class="user-info">
-					<span id="username"></span>
-					<i class="fa fa-user"></i>
-				</div>
-			</header>
-
-			<aside class="sidebar">
-				<ul>
-					<li><a href="dashboard.html">Dashboard</a></li>
-					<li><a href="product_management.html">Product Management</a></li>
-					<li><a href="supplier_management.html">Supplier Management</a></li>
-					<li><a href="inventory_management.html">Inventory Management</a></li>
-					<li><a href="POS.html">Sales & Point of Sale</a></li>
-					<li class="active">
-						<a href="sales_reports.html">Sales Report & Analytics</a>
-					</li>
-					<li><a href="user_management.html">User Management</a></li>
-				</ul>
-
-				<div class="logout-container">
-					<button class="logout-btn">Logout</button>
-				</div>
-			</aside>
-
 			<main class="main-content">
-				<div class="page-header">
-					<div>
-						<h2>📊 Sales Report & Analytics</h2>
-					</div>
-					<div class="header-info">
-						<p>
-							<strong>Administrator:</strong>
-							<span id="managerName">Admin User</span>
-						</p>
-						<p><strong>Date:</strong> <span id="currentDate"></span></p>
-					</div>
-				</div>
-
 				<div class="filter-section">
 					<div class="filter-title">Report Filters</div>
 					<div class="filter-grid">
@@ -92,7 +45,7 @@
 							Reset
 						</button>
 						<button class="btn btn-primary" onclick="generateReport()">
-							🔍 Generate Report
+							Generate Report
 						</button>
 					</div>
 					<div class="form-error" id="salesReportError"></div>
@@ -105,7 +58,7 @@
 						<div class="change" id="totalSalesChange">&nbsp;</div>
 					</div>
 					<div class="stat-card">
-						<h3>Gross Profit</h3>
+						<h3>Estimated gross profit</h3>
 						<div class="value" id="grossProfitValue">₱0.00</div>
 						<div class="change" id="grossProfitChange">&nbsp;</div>
 					</div>
@@ -123,7 +76,7 @@
 
 				<div class="report-section">
 					<div class="section-title">
-						<span>🏆 Best-Selling Products</span>
+						<span>Best-Selling Products</span>
 					</div>
 					<table>
 						<thead>
@@ -143,7 +96,7 @@
 
 				<div class="report-section">
 					<div class="section-title">
-						<span>📅 Daily Sales Summary</span>
+						<span>Daily Sales Summary</span>
 					</div>
 					<table>
 						<thead>
@@ -160,7 +113,7 @@
 				</div>
 
 				<div class="report-section">
-					<div class="section-title">📈 Sales Trend (Last 7 Days)</div>
+					<div class="section-title">Sales Trend (Last 7 Days)</div>
 					<div class="chart-placeholder">
 						<canvas id="salesChart" width="600" height="240"></canvas>
 					</div>
@@ -169,6 +122,7 @@
 		</div>
 	</body>
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-	<script src="/admin/assets/js/header.js"></script>
+	<script src="/assets/js/workspace.js"></script>
+		<script src="/admin/assets/js/header.js"></script>
 	<script src="/admin/assets/js/sales_reports.js"></script>
 </html>

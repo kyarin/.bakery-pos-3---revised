@@ -177,11 +177,13 @@ window.apiClient = apiClient;
 			.join(" ");
 	}
 
+	window.onBakeryChange(["suppliers"], loadSuppliers);
+
 	async function loadSuppliers() {
 		try {
 			const items = (await apiClient.getAll("suppliers")) || [];
 			suppliersCache = items;
-			renderSuppliersTable(items);
+			applySupplierSearch();
 		} catch (err) {
 			console.error("loadSuppliers", err);
 		}
@@ -535,12 +537,6 @@ window.apiClient = apiClient;
 		const m = document.getElementById("viewModal");
 		if (m) m.style.display = "none";
 	};
-
-	window.addEventListener("click", (e) => {
-		document.querySelectorAll(".modal").forEach((m) => {
-			if (e.target === m) m.style.display = "none";
-		});
-	});
 
 	document
 		.getElementById("addName")

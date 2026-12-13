@@ -1,163 +1,47 @@
+* { box-sizing: border-box; }
 body {
 	margin: 0;
-	font-family: "Poppins", sans-serif;
-	background: url("../images/bakery-bg.png") no-repeat center center fixed;
-	background-size: cover;
-	color: #4a2c2a;
-	overflow: hidden;
-	height: 100vh;
+	min-height: 100dvh;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-}
-
-.logo-header {
-	width: 100%;
-	text-align: center;
-	margin-top: 25px;
-	margin-bottom: 10px;
-}
-
-.logo-header img {
-	width: 700px;
-	height: auto;
-	display: inline-block;
-	filter: drop-shadow(0px 5px 10px rgba(0, 0, 0, 0.25));
-}
-
-.registration-container {
-	display: flex;
-	align-items: center;
 	justify-content: center;
-	gap: 100px;
-	flex: 1;
-	width: 100%;
-	max-height: 70vh;
-	box-sizing: border-box;
-}
-
-.illustration img {
-	width: 460px;
-	height: auto;
-	margin-top: -20px;
-}
-
-.register-box {
-	background-color: #8b4b3b;
-	padding: 55px 45px;
-	border-radius: 22px;
-	width: 400px;
-	color: #f5e0c3;
-	box-shadow: 0px 6px 25px rgba(0, 0, 0, 0.25);
-	text-align: center;
-	transform: translateY(-20px);
-}
-
-.register-box h2 {
-	margin-bottom: 35px;
-	color: #f5e0c3;
-	letter-spacing: 1.5px;
-	font-weight: 700;
-	font-size: 1.8rem;
-}
-
-.register-box label {
-	display: block;
-	font-weight: 600;
-	margin-bottom: 8px;
-	font-size: 1.1rem;
-}
-
-.register-box input {
-	width: 100%;
-	padding: 14px 16px;
-	margin-bottom: 22px;
-	border: none;
-	border-radius: 12px;
-	background-color: #f5e0c3;
+	padding: 28px 18px;
+	gap: clamp(20px, 5vh, 46px);
+	background: #efd08b url("../images/bakery-bg.png") center / cover no-repeat fixed;
 	color: #4a2c2a;
-	font-size: 1.1rem;
-	outline: none;
-	box-sizing: border-box;
-	transition: background-color 0.3s ease;
+	font: 14px/1.5 "Segoe UI", sans-serif;
 }
-
-.register-box input::placeholder {
-	color: #8b4b3b;
-	opacity: 0.8;
+.logo-header img { width: min(80vw, 380px); display: block; }
+.registration-container {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	width: min(100%, 760px);
+	background: #8b4b3b;
+	border: 1px solid #8b4b3b;
+	box-shadow: 0 18px 60px #49331a36;
+	border-radius: 20px;
+	overflow: hidden;
 }
-
-.register-box input:focus {
-	background-color: #e0c7a3;
-}
-
-.register-btn {
+.illustration { display: grid; place-items: center; background: #f5e0c3; padding: 24px; }
+.illustration img { width: 100%; max-height: 340px; object-fit: contain; }
+.register-box { color: #f5e0c3; padding: clamp(26px, 4vw, 42px); }
+h2 { font: bold 28px Georgia, serif; margin: 0 0 24px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+input, button {
 	width: 100%;
-	padding: 14px;
-	background-color: #d4a373;
-	border: none;
-	color: #fff;
-	font-size: 1.2rem;
-	border-radius: 12px;
-	cursor: pointer;
-	transition:
-		background 0.3s ease,
-		transform 0.2s;
-	font-weight: 600;
+	padding: 12px;
+	border: 1px solid #d4a373;
+	border-radius: 8px;
+	font: inherit;
 }
-
-.register-btn:hover {
-	background-color: #b36b3c;
-	transform: translateY(-2px);
-}
-
-.login-link {
-	text-align: center;
-	margin-top: 18px;
-	font-size: 1rem;
-}
-
-.login-link a {
-	color: #f5e0c3;
-	text-decoration: underline;
-	font-weight: 600;
-}
-
-.login-link a:hover {
-	color: #d4a373;
-}
-
-@media (max-width: 768px) {
-	.logo-header img {
-		width: 80%;
-	}
-
-	.registration-container {
-		flex-direction: column;
-		gap: 25px;
-		max-height: none;
-		margin-top: 0;
-	}
-
-	.illustration img {
-		width: 70%;
-	}
-
-	.register-box {
-		width: 85%;
-		padding: 35px;
-		transform: none;
-	}
-
-	body {
-		overflow-y: auto;
-	}
-}
-
-button:disabled,
-.btn[disabled],
-.btn:disabled {
-	opacity: 0.8;
-	cursor: not-allowed;
-	pointer-events: none;
+input { background: #f5e0c3; color: #4a2c2a; margin-bottom: 18px; font-size: 16px; }
+button { background: #d4a373; color: #40221c; cursor: pointer; font-weight: 600; margin-top: 6px; }
+button:hover { background: #b98b5e; }
+#loginError { color: #fff1c9 !important; }
+input:autofill { box-shadow: inset 0 0 0 100px #f5e0c3; -webkit-text-fill-color: #4a2c2a; }
+:focus-visible { outline: 3px solid #ffdc9c; outline-offset: 2px; }
+@media (max-width: 660px) {
+	.registration-container { display: block; max-width: 390px; }
+	.illustration { display: none; }
 }

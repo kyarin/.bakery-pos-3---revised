@@ -171,6 +171,21 @@ window.apiClient = apiClient;
 		setFormError("editProductFormError", "");
 	}
 
+	window.onBakeryChange(["inventory", "products", "categories", "suppliers", "locations", "sales"], async changed => {
+		const cache = window.__inventoryHelpers;
+		if (changed.has("products")) cache._products = await cache.populateProducts();
+		if (changed.has("suppliers")) cache._suppliers = await cache.populateSuppliers();
+		if (changed.has("locations") || changed.has("categories")) {
+			const filters = [el("#filterCategory"), el("#filterLocation")].filter(Boolean);
+			const values = filters.map(select => select.value);
+			await populateSelects();
+			filters.forEach((select, i) => {
+				if (Array.from(select.options).some(o => o.value === values[i])) select.value = values[i];
+			});
+		}
+		await renderInventoryTable();
+	});
+
 	async function renderInventoryTable() {
 		try {
 			const tbody = el("table tbody");
@@ -294,7 +309,7 @@ window.apiClient = apiClient;
 					<td data-field="location">${escapeHtml(it.location || (prod && prod.location) || "")}</td>
 					<td data-field="expiry">${it.expiry_date ? new Date(it.expiry_date).toLocaleDateString() : ""}</td>
 					<td data-field="status"><span class="badge ${badgeClass}">${status}</span></td>
-					<td><div class="action-buttons"><button class="btn btn-success btn-sm stock-in">Stock In</button><button class="btn btn-primary btn-sm edit-row">✏️ Edit</button></div></td>
+					<td><div class="action-buttons"><button class="btn btn-success btn-sm stock-in">Stock In</button><button class="btn btn-primary btn-sm edit-row">Edit</button></div></td>
 				`;
 				tbody.appendChild(tr);
 			});
@@ -318,7 +333,7 @@ window.apiClient = apiClient;
 		});
 		if (low.length === 0) {
 			alerts.innerHTML =
-				"<h3>⚠️ Low-Stock Alerts</h3><p>✅ All stocks are sufficient!</p>";
+				"<h3>Low-Stock Alerts</h3><p>All stocks are sufficient!</p>";
 			return;
 		}
 		const html = low
@@ -326,11 +341,11 @@ window.apiClient = apiClient;
 				const name = r.children[0].textContent.trim();
 				const invId = r.dataset.id || "";
 				const stock = r.querySelector(".quantity-display").textContent.trim();
-				const reorder = r.children[3].textContent.trim();
+				const reorder = r.children[4].textContent.trim();
 				return `<div class="alert-item"><div class="alert-content"><strong>${escapeHtml(name)}</strong><p>Current Stock: ${escapeHtml(stock)} units | Restock Threshold: ${escapeHtml(reorder)} units</p></div><button class="btn btn-warning btn-sm add-stock-alert" data-product="${escapeAttr(name)}" data-inv-id="${escapeAttr(invId)}">+ Add Stock</button></div>`;
 			})
 			.join("");
-		alerts.innerHTML = `<h3>⚠️ Low-Stock Alerts</h3>${html}`;
+		alerts.innerHTML = `<h3>Low-Stock Alerts</h3>${html}`;
 	}
 
 	function escapeHtml(s) {

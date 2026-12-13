@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Activity Audit Log | Golden Crumb Bakery</title>
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="/assets/css/workspace.css" />
+	</head>
+	<body>
+		<div class="dashboard-container">
+			<main class="main-content">
+				<section class="audit-panel">
+					<header class="audit-tools">
+						<div>
+							<p>Latest 50 saved changes · Newest first</p>
+						</div>
+						<input type="search" id="search" aria-label="Search audit log" placeholder="Search audit log…" maxlength="150" />
+						<button id="refresh" type="button">Refresh</button>
+					</header>
+					<div class="table-wrap">
+						<table aria-label="Admin activity">
+							<thead><tr>
+								<th>Timestamp (Manila)</th>
+								<th>Admin</th>
+								<th>Action</th>
+								<th>Details</th>
+								<th>IP address</th>
+							</tr></thead>
+							<tbody id="entries"></tbody>
+						</table>
+					</div>
+					<p id="status" role="status">Loading activity…</p>
+				</section>
+			</main>
+		</div>
+		<script src="/assets/js/workspace.js"></script>
+		<script src="/admin/assets/js/header.js"></script>
+		<script src="/admin/assets/js/audit_log.js"></script>
+	</body>
+</html>

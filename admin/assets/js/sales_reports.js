@@ -53,6 +53,9 @@ async function initReportsPage() {
 			apiClient.getAll("users"),
 		]);
 
+		const filters = ["productFilter", "categoryFilter", "cashierFilter"]
+			.map(id => document.getElementById(id)).filter(Boolean);
+		const selected = filters.map(select => select.value);
 		const prodSel = document.getElementById("productFilter");
 		if (prodSel && Array.isArray(products)) {
 			prodSel.innerHTML =
@@ -82,6 +85,10 @@ async function initReportsPage() {
 					)
 					.join("");
 		}
+
+		filters.forEach((select, i) => {
+			if (Array.from(select.options).some(o => o.value === selected[i])) select.value = selected[i];
+		});
 
 		window.resetFilters = function () {
 			document.getElementById("startDate").value = "";
@@ -445,4 +452,7 @@ window.printReport = function () {
 	window.print();
 };
 
+window.onBakeryChange(["sales", "sales_items", "products", "categories", "users"], changed =>
+	["products", "categories", "users"].some(key => changed.has(key)) ? initReportsPage() : generateReport()
+);
 document.addEventListener("DOMContentLoaded", initReportsPage);

@@ -4,77 +4,26 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Golden Crumb Bakery</title>
-		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
-		<link rel="stylesheet" href="/admin/assets/css/user-management.css" />
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-		/>
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-			rel="stylesheet"
-		/>
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="/assets/css/workspace.css" />
 	</head>
 	<body>
 		<div class="dashboard-container">
-			<header class="topbar">
-				<h1>GOLDEN CRUMB BAKERY</h1>
-				<div class="user-info">
-					<span id="username"></span>
-					<i class="fa fa-user"></i>
-				</div>
-			</header>
-
-			<aside class="sidebar">
-				<ul>
-					<li><a href="dashboard.html">Dashboard</a></li>
-					<li><a href="product_management.html">Product Management</a></li>
-					<li><a href="supplier_management.html">Supplier Management</a></li>
-					<li><a href="inventory_management.html">Inventory Management</a></li>
-					<li><a href="POS.html">Sales & Point of Sale</a></li>
-					<li><a href="sales_reports.html">Sales Report & Analytics</a></li>
-					<li class="active">
-						<a href="user_management.html">User Management</a>
-					</li>
-				</ul>
-
-				<div class="logout-container">
-					<button class="logout-btn">Logout</button>
-				</div>
-			</aside>
-
 			<main class="main-content">
-				<div class="page-header">
-					<div>
-						<h2>👥 User Management</h2>
-					</div>
-					<div class="header-info">
-						<p>
-							<strong>Administrator:</strong>
-							<span id="managerName">Admin User</span>
-						</p>
-						<p><strong>Date:</strong> <span id="currentDate"></span></p>
-					</div>
-				</div>
-
 				<div class="stats-grid">
 					<div class="stat-card">
-						<div class="icon">👤</div>
 						<div class="value" id="totalUsersValue">0</div>
 						<div class="label">Total Users</div>
 					</div>
 					<div class="stat-card">
-						<div class="icon">👔</div>
 						<div class="value" id="adminsValue">0</div>
 						<div class="label">Admins</div>
 					</div>
 					<div class="stat-card">
-						<div class="icon">🧑‍💼</div>
 						<div class="value" id="managersValue">0</div>
 						<div class="label">Managers</div>
 					</div>
 					<div class="stat-card">
-						<div class="icon">👷</div>
 						<div class="value" id="workersValue">0</div>
 						<div class="label">Workers</div>
 					</div>
@@ -85,7 +34,7 @@
 						<input
 							type="text"
 							class="search-input"
-							placeholder="🔍 Search by name, username, or role..."
+							placeholder="Search by name, username, or role..."
 							id="searchInput"
 						/>
 						<button
@@ -350,6 +299,8 @@
 			</div>
 	</div>
 	</body>
-	<script src="/admin/assets/js/header.js"></script>
+	<script src="/assets/js/modals.js"></script>
+		<script src="/assets/js/workspace.js"></script>
+		<script src="/admin/assets/js/header.js"></script>
 	<script src="/admin/assets/js/user_management.js"></script>
 </html>

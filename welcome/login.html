@@ -6,10 +6,6 @@
 		<title>Golden Crumb Bakery</title>
 		<link rel="icon" type="image/x-icon" href="assets/images/main-logo.ico" />
 		<link rel="stylesheet" href="assets/css/login.css" />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-			rel="stylesheet"
-		/>
 	</head>
 	<body>
 		<header class="logo-header">
@@ -25,12 +21,12 @@
 			</div>
 
 			<div class="register-box">
-				<h2>LOGIN</h2>
+				<h2>Staff login</h2>
 				<form id="loginForm">
 					<label for="loginUser">Username</label>
 					<input
 						type="text"
-						id="loginUser"
+						id="loginUser" autocomplete="username"
 						placeholder="Enter username"
 						required
 					/>
@@ -38,7 +34,7 @@
 					<label for="loginPass">Password</label>
 					<input
 						type="password"
-						id="loginPass"
+						id="loginPass" autocomplete="current-password"
 						placeholder="Enter password"
 						required
 					/>

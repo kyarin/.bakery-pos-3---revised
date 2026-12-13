@@ -32,6 +32,7 @@
 		});
 	}
 
+	window.onBakeryChange(["users"], populateUser);
 	populateUser();
 
 	hookLogoutButtons();

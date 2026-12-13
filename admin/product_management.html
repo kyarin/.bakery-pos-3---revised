@@ -4,51 +4,13 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Golden Crumb Bakery</title>
-		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
-		<link rel="stylesheet" href="/admin/assets/css/product_management.css" />
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-		/>
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-			rel="stylesheet"
-		/>
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="/assets/css/workspace.css" />
 	</head>
 
 	<body>
 		<div class="dashboard-container">
-			<header class="topbar">
-				<h1>GOLDEN CRUMB BAKERY</h1>
-				<div class="user-info">
-					<span id="username"></span>
-					<i class="fa fa-user"></i>
-				</div>
-			</header>
-
-			<aside class="sidebar">
-				<ul>
-					<li><a href="dashboard.html">Dashboard</a></li>
-					<li class="active">
-						<a href="product_management.html">Product Management</a>
-					</li>
-					<li><a href="supplier_management.html">Supplier Management</a></li>
-					<li><a href="inventory_management.html">Inventory Management</a></li>
-					<li><a href="POS.html">Sales & Point of Sale</a></li>
-					<li><a href="sales_reports.html">Sales Report & Analytics</a></li>
-					<li><a href="user_management.html">User Management</a></li>
-				</ul>
-
-				<div class="logout-container">
-					<button class="logout-btn">Logout</button>
-				</div>
-			</aside>
-
 			<main class="main-content">
-				<div class="page-header">
-					<h2>🍞 Product Management</h2>
-				</div>
-
 				<div class="filter-section">
 					<input
 						type="text"
@@ -68,7 +30,7 @@
 
 				<div class="action-buttons">
 					<button class="btn add" onclick="openAddModal()">
-						➕ Add Product
+						Add Product
 					</button>
 					<button
 						id="btnEditProduct"
@@ -76,7 +38,7 @@
 						onclick="openEditModal()"
 						disabled
 					>
-						✏️ Edit Product
+						Edit Product
 					</button>
 					<button
 						id="btnDeleteProduct"
@@ -84,10 +46,10 @@
 						onclick="openDeleteModal()"
 						disabled
 					>
-						🗑️ Delete Product
+						Delete Product
 					</button>
 					<button class="btn category" onclick="openCategoryModal()">
-						🗂️ Manage Categories
+						Manage Categories
 					</button>
 				</div>
 
@@ -292,6 +254,8 @@
 		</div>
 	</div>
 
+		<script src="/assets/js/modals.js"></script>
+		<script src="/assets/js/workspace.js"></script>
 		<script src="/admin/assets/js/header.js"></script>
 		<script src="/admin/assets/js/product_management.js"></script>
 	</body>

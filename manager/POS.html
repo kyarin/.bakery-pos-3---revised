@@ -4,42 +4,12 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Golden Crumb Bakery</title>
-		<link rel="stylesheet" href="/manager/assets/css/POS.css" />
-		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-		/>
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-			rel="stylesheet"
-		/>
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="/assets/css/workspace.css" />
 	</head>
 
 	<body>
 		<div class="dashboard-container">
-			<header class="topbar">
-				<h1>GOLDEN CRUMB BAKERY</h1>
-				<div class="user-info">
-					<span id="username"></span>
-					<i class="fa fa-user"></i>
-				</div>
-			</header>
-
-			<aside class="sidebar">
-				<ul>
-					<li><a href="dashboard.html">Dashboard</a></li>
-					<li><a href="product_management.html">Product Management</a></li>
-					<li><a href="supplier_management.html">Supplier Management</a></li>
-					<li><a href="inventory_management.html">Inventory Management</a></li>
-					<li class="active"><a href="POS.html">Sales & Point of Sale</a></li>
-					<li><a href="sales_reports.html">Sales Report & Analytics</a></li>
-				</ul>
-				<div class="logout-container">
-					<button class="logout-btn">Logout</button>
-				</div>
-			</aside>
-
 			<main class="main-content">
 				<section class="pos-container">
 					<div class="product-controls">
@@ -58,7 +28,7 @@
 						></div>
 
 						<aside class="cart-panel">
-							<h2><i class="fa fa-shopping-cart"></i> Cart</h2>
+							<h2>Cart</h2>
 							<table class="cart-table">
 								<thead>
 									<tr>
@@ -110,7 +80,7 @@
 					<button id="resetBtn">Reset</button>
 					<button id="completeBtn" aria-live="polite" aria-busy="false">
 						<span id="checkoutSpinner" style="display: none; margin-right: 8px"
-							>⏳</span
+							></span
 						>Complete
 					</button>
 				</div>
@@ -151,6 +121,8 @@
 			</div>
 		</div>
 
+		<script src="/assets/js/modals.js"></script>
+		<script src="/assets/js/workspace.js"></script>
 		<script src="/manager/assets/js/header.js"></script>
 		<script src="/manager/assets/js/pos.js"></script>
 	</body>

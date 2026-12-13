@@ -99,26 +99,27 @@ async function readAll(resource) {
 	return rows.map((r) => Object.assign({}, r));
 }
 
-async function readOne(resource, id) {
+async function readOne(resource, id, pool = getPool(), lock = false) {
+	const suffix = lock ? " FOR UPDATE" : "";
 	if (!pool) throw new Error("DB not initialized");
 	const table = tableFor(resource);
 	if (!table) throw new Error("Unknown resource");
 	if (resource === "inventory") {
 		const [rows] = await pool.query(
-			`SELECT inventory.*, product_locations.name AS location FROM \`inventory\` LEFT JOIN product_locations ON inventory.location_id = product_locations.id WHERE inventory.id = ?`,
+			`SELECT inventory.*, product_locations.name AS location FROM \`inventory\` LEFT JOIN product_locations ON inventory.location_id = product_locations.id WHERE inventory.id = ?${suffix}`,
 			[id],
 		);
 		if (!rows || rows.length === 0) return null;
 		return Object.assign({}, rows[0]);
 	}
-	const [rows] = await pool.query(`SELECT * FROM \`${table}\` WHERE id = ?`, [
+	const [rows] = await pool.query(`SELECT * FROM \`${table}\` WHERE id = ?${suffix}`, [
 		id,
 	]);
 	if (!rows || rows.length === 0) return null;
 	return Object.assign({}, rows[0]);
 }
 
-async function insert(resource, obj) {
+async function insert(resource, obj, pool = getPool()) {
 	if (!pool) throw new Error("DB not initialized");
 	const table = tableFor(resource);
 	if (!table) throw new Error("Unknown resource");
@@ -355,7 +356,7 @@ async function insert(resource, obj) {
 	}
 }
 
-async function update(resource, id, obj) {
+async function update(resource, id, obj, pool = getPool()) {
 	if (!pool) throw new Error("DB not initialized");
 	const table = tableFor(resource);
 	if (!table) throw new Error("Unknown resource");
@@ -395,13 +396,13 @@ async function update(resource, id, obj) {
 					vals.push(obj[k]);
 				}
 			});
-			if (fields.length === 0) return readOne(resource, id);
+			if (fields.length === 0) return readOne(resource, id, pool);
 			vals.push(id);
 			await pool.query(
 				`UPDATE products SET ${fields.join(", ")} WHERE id = ?`,
 				vals,
 			);
-			return readOne(resource, id);
+			return readOne(resource, id, pool);
 		}
 		case "suppliers": {
 			if ("name" in obj && obj.name) {
@@ -423,13 +424,13 @@ async function update(resource, id, obj) {
 					}
 				},
 			);
-			if (fields.length === 0) return readOne(resource, id);
+			if (fields.length === 0) return readOne(resource, id, pool);
 			vals.push(id);
 			await pool.query(
 				`UPDATE suppliers SET ${fields.join(", ")} WHERE id = ?`,
 				vals,
 			);
-			return readOne(resource, id);
+			return readOne(resource, id, pool);
 		}
 		case "users": {
 			
@@ -450,7 +451,7 @@ async function update(resource, id, obj) {
 					}
 				},
 			);
-			if (fields.length === 0) return readOne(resource, id);
+			if (fields.length === 0) return readOne(resource, id, pool);
 			vals.push(id);
 			try {
 				await pool.query(
@@ -468,11 +469,11 @@ async function update(resource, id, obj) {
 						v2.push(obj[k]);
 					}
 				});
-				if (f2.length === 0) return readOne(resource, id);
+				if (f2.length === 0) return readOne(resource, id, pool);
 				v2.push(id);
 				await pool.query(`UPDATE users SET ${f2.join(", ")} WHERE id = ?`, v2);
 			}
-			return readOne(resource, id);
+			return readOne(resource, id, pool);
 		}
 		case "inventory": {
 			if ("last_updated" in obj && !("expiry_date" in obj)) {
@@ -493,13 +494,13 @@ async function update(resource, id, obj) {
 					vals.push(obj[k]);
 				}
 			});
-			if (fields.length === 0) return readOne(resource, id);
+			if (fields.length === 0) return readOne(resource, id, pool);
 			vals.push(id);
 			await pool.query(
 				`UPDATE inventory SET ${fields.join(", ")} WHERE id = ?`,
 				vals,
 			);
-			return readOne(resource, id);
+			return readOne(resource, id, pool);
 		}
 		case "sales": {
 			const fields = [];
@@ -510,13 +511,13 @@ async function update(resource, id, obj) {
 					vals.push(obj[k]);
 				}
 			});
-			if (fields.length === 0) return readOne(resource, id);
+			if (fields.length === 0) return readOne(resource, id, pool);
 			vals.push(id);
 			await pool.query(
 				`UPDATE sales SET ${fields.join(", ")} WHERE id = ?`,
 				vals,
 			);
-			return readOne(resource, id);
+			return readOne(resource, id, pool);
 		}
 		case "sales_items": {
 			const fields = [];
@@ -527,31 +528,31 @@ async function update(resource, id, obj) {
 					vals.push(obj[k]);
 				}
 			});
-			if (fields.length === 0) return readOne(resource, id);
+			if (fields.length === 0) return readOne(resource, id, pool);
 			vals.push(id);
 			await pool.query(
 				`UPDATE sales_items SET ${fields.join(", ")} WHERE id = ?`,
 				vals,
 			);
-			return readOne(resource, id);
+			return readOne(resource, id, pool);
 		}
 		default: {
 			const keys = Object.keys(obj);
-			if (keys.length === 0) return readOne(resource, id);
+			if (keys.length === 0) return readOne(resource, id, pool);
 			const fields = keys.map((k) => `${k} = ?`).join(", ");
 			const vals = keys.map((k) => obj[k]);
 			vals.push(id);
 			await pool.query(`UPDATE \`${table}\` SET ${fields} WHERE id = ?`, vals);
-			return readOne(resource, id);
+			return readOne(resource, id, pool);
 		}
 	}
 }
 
-async function remove(resource, id) {
+async function remove(resource, id, pool = getPool()) {
 	if (!pool) throw new Error("DB not initialized");
 	const table = tableFor(resource);
 	if (!table) throw new Error("Unknown resource");
-	const row = await readOne(resource, id);
+	const row = await readOne(resource, id, pool);
 	if (!row) return null;
 
 	if (resource === "products") {

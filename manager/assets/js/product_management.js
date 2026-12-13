@@ -668,6 +668,18 @@ document.addEventListener("click", async (e) => {
 		}
 	};
 
+	window.onBakeryChange(["products", "categories", "suppliers"], async changed => {
+		if (changed.has("categories")) {
+			const filter = el("#filterCategory");
+			const category = filter?.value;
+			await loadCategories();
+			if (filter && Array.from(filter.options).some(o => o.value === category)) filter.value = category;
+		}
+		if (changed.has("suppliers")) await loadSuppliers();
+		await loadProducts();
+		applyProductFilters();
+	});
+
 	await loadSuppliers();
 	await loadProducts();
 })();

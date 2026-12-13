@@ -4,62 +4,22 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Worker - Inventory Management</title>
-		<link rel="stylesheet" href="/worker/assets/css/inventory-management.css" />
-		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-		/>
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-			rel="stylesheet"
-		/>
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="/assets/css/workspace.css" />
 	</head>
 	<body>
 		<div class="dashboard-container">
-			<header class="topbar">
-				<h1>GOLDEN CRUMB BAKERY</h1>
-				<div class="user-info">
-					<span id="username"></span>
-					<i class="fa fa-user"></i>
-				</div>
-			</header>
-
-			<aside class="sidebar">
-				<ul>
-					<li><a href="dashboard.html">Dashboard</a></li>
-					<li class="active">
-						<a href="inventory_management.html">Inventory Management</a>
-					</li>
-					<li><a href="POS.html">Sales & Point of Sale</a></li>
-				</ul>
-				<div class="logout-container">
-					<button class="logout-btn">Logout</button>
-				</div>
-			</aside>
-
 			<main class="main-content">
-				<div class="page-header">
-					<h2>📦 Inventory Management</h2>
-					<div class="header-info">
-						<p><strong>Worker:</strong> <span id="workerName">Worker</span></p>
-						<p><strong>Date:</strong> <span id="currentDate"></span></p>
-					</div>
-				</div>
-
 				<div class="stats-grid">
 					<div class="stat-card">
-						<div class="icon">📦</div>
 						<div class="value" id="statTotal">—</div>
 						<div class="label">Total Items</div>
 					</div>
 					<div class="stat-card">
-						<div class="icon">✅</div>
 						<div class="value" id="statIn">—</div>
 						<div class="label">In Stock</div>
 					</div>
 					<div class="stat-card">
-						<div class="icon">⚠️</div>
 						<div class="value" id="statLow">—</div>
 						<div class="label">Low Stock</div>
 					</div>
@@ -93,7 +53,7 @@
 				</div>
 
 				<div class="inventory-table-section">
-					<div class="table-header"><h3>📋 Inventory List</h3></div>
+					<div class="table-header"><h3>Inventory List</h3></div>
 					<div class="table-container">
 						<table class="table-responsive">
 							<thead>
@@ -119,7 +79,7 @@
 		<div class="modal" id="addStockModal">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h2>➕ Add Stock</h2>
+					<h2>Add Stock</h2>
 					<button class="close-btn">×</button>
 				</div>
 				<div class="modal-body">
@@ -177,6 +137,8 @@
 				</div>
 			</div>
 		</div>
+		<script src="/assets/js/modals.js"></script>
+		<script src="/assets/js/workspace.js"></script>
 		<script src="/worker/assets/js/header.js"></script>
 		<script src="/worker/assets/js/inventory_management.js"></script>
 	</body>

@@ -8,9 +8,15 @@ const multer = require("multer");
 const session = require("express-session");
 const bcrypt = require("bcryptjs");
 const db = require("./db");
+const audit = require("./audit");
+
+function handleAsync(handler) {
+	return (req, res, next) => handler(req, res, next).catch(next);
+}
 require("dotenv").config();
 
 const app = express();
+const changes = require("./changes");
 const crypto = require("crypto");
 function hashPasswordPBKDF2(plain) {
 	const salt = crypto.randomBytes(12).toString("hex");
@@ -85,6 +91,7 @@ app.get("/", (req, res) => {
 });
 app.use("/", express.static(path.join(__dirname, "welcome")));
 app.use("/admin", requireAdmin, express.static(path.join(__dirname, "admin")));
+app.get("/api/audit-log", handleAsync(audit.list));
 app.use(
 	"/worker",
 	requireWorker,
@@ -165,11 +172,14 @@ function setupResource(resourceName) {
 	}
 
 	const base = `/api/${resourceName}`;
+	app.use(base, changes.watch(resourceName));
 
-	app.get(base, async (req, res) => {
-		if (db && db.isEnabled()) return res.json(await db.readAll(resourceName));
+	app.get(base, handleAsync(async (req, res) => {
+		if (db && db.isEnabled()) {
+			return res.json(await db.readAll(resourceName));
+		}
 		return res.json(readAll());
-	});
+	}));
 
 	app.get(`${base}/:id`, async (req, res) => {
 		if (db && db.isEnabled()) {
@@ -183,7 +193,7 @@ function setupResource(resourceName) {
 		res.json(item);
 	});
 
-	app.post(base, async (req, res) => {
+	app.post(base, handleAsync(async (req, res) => {
 		if (resourceName === "sales") {
 			if (!req.session || !req.session.user)
 				return res.status(401).json({ error: "Unauthorized" });
@@ -315,7 +325,7 @@ function setupResource(resourceName) {
 				}
 				return res.status(201).json(createdSale);
 			}
-			const created = await db.insert(resourceName, req.body);
+			const created = await audit.change(req, resourceName, "created", req.body);
 			return res.status(201).json(created);
 		}
 		const items = readAll();
@@ -324,13 +334,13 @@ function setupResource(resourceName) {
 		items.push(obj);
 		writeAll(items);
 		res.status(201).json(obj);
-	});
+	}));
 
-	app.put(`${base}/:id`, async (req, res) => {
+	app.put(`${base}/:id`, handleAsync(async (req, res) => {
 		if (!req.session || req.session.role !== "admin")
 			return res.status(401).json({ error: "Unauthorized" });
 		if (db && db.isEnabled()) {
-			const updated = await db.update(resourceName, req.params.id, req.body);
+			const updated = await audit.change(req, resourceName, "updated", req.body);
 			if (!updated) return res.status(404).json({ error: "Not found" });
 			return res.json(updated);
 		}
@@ -340,14 +350,14 @@ function setupResource(resourceName) {
 		items[idx] = Object.assign({}, items[idx], req.body, { id: items[idx].id });
 		writeAll(items);
 		res.json(items[idx]);
-	});
+	}));
 
 	app.delete(`${base}/:id`, async (req, res) => {
 		if (!req.session || req.session.role !== "admin")
 			return res.status(401).json({ error: "Unauthorized" });
 		if (db && db.isEnabled()) {
 			try {
-				const removed = await db.remove(resourceName, req.params.id);
+				const removed = await audit.change(req, resourceName, "deleted");
 				if (!removed) return res.status(404).json({ error: "Not found" });
 				return res.json({ removed });
 			} catch (err) {
@@ -422,6 +432,13 @@ function setupResource(resourceName) {
 	});
 
 	app.post(`${base}/import`, upload.single("file"), async (req, res) => {
+		function imported(count) {
+			const label = audit.resources[resourceName];
+			if (!label || !count) return res.json({ imported: count });
+			return audit.record(req, label + " import", count + " rows imported to " + resourceName + ".json")
+				.then(() => res.json({ imported: count }))
+				.catch(() => res.status(500).json({ error: "Import saved but audit failed" }));
+		}
 		if (!req.session || req.session.role !== "admin")
 			return res.status(401).json({ error: "Unauthorized" });
 		const format = (
@@ -444,7 +461,7 @@ function setupResource(resourceName) {
 					Object.assign({ id: startingId + i }, it),
 				);
 				writeAll(existing.concat(newItems));
-				return res.json({ imported: newItems.length });
+				return imported(newItems.length);
 			} catch (err) {
 				return res.status(400).json({ error: "Invalid JSON body" });
 			}
@@ -463,7 +480,7 @@ function setupResource(resourceName) {
 					Object.assign({ id: startingId + i }, it),
 				);
 				writeAll(existing.concat(newItems));
-				return res.json({ imported: newItems.length });
+				return imported(newItems.length);
 			}
 			if (format === "csv") {
 				const results = [];
@@ -481,7 +498,7 @@ function setupResource(resourceName) {
 							Object.assign({ id: startingId + i }, it),
 						);
 						writeAll(existing.concat(newItems));
-						return res.json({ imported: newItems.length });
+						return imported(newItems.length);
 					})
 					.on("error", (err) =>
 						res
@@ -513,7 +530,7 @@ function setupResource(resourceName) {
 						Object.assign({ id: startingId + i }, it),
 					);
 					writeAll(existing.concat(newItems));
-					return res.json({ imported: newItems.length });
+					return imported(newItems.length);
 				});
 				return;
 			}
@@ -615,6 +632,9 @@ async function start() {
 		}
 	}
 
+	await audit.init();
+	app.get("/api/changes", changes.subscribe);
+	app.use("/api/auth/register", changes.watch("users"));
 	setupResource("products");
 	setupResource("suppliers");
 	setupResource("users");
@@ -666,7 +686,7 @@ async function start() {
 		}
 	});
 
-	app.post("/api/auth/login", async (req, res) => {
+	app.post("/api/auth/login", handleAsync(async (req, res) => {
 		const { username, password } = req.body || {};
 		if (!username || !password)
 			return res.status(400).json({ error: "username and password required" });
@@ -726,22 +746,27 @@ async function start() {
 				role: req.session.role,
 			},
 		});
-	});
+	}));
 
-	app.post("/api/auth/logout", (req, res) => {
+	app.post("/api/auth/logout", handleAsync(async (req, res) => {
 		req.session.destroy((err) => {
 			if (err) return res.status(500).json({ error: "Logout failed" });
 			res.json({ ok: true });
 		});
-	});
+	}));
 
-	app.get("/api/auth/me", (req, res) => {
+	app.get("/api/auth/me", handleAsync(async (req, res) => {
 		if (!req.session || !req.session.user)
 			return res.status(401).json({ error: "Unauthorized" });
-		return res.json({ user: req.session.user, role: req.session.role });
-	});
+		const user = await db.readOne("users", req.session.user.id);
+		if (!user) return res.status(401).json({ error: "Unauthorized" });
+		return res.json({
+			user: { id: user.id, username: user.username, fullName: user.fullName || user.name || "" },
+			role: req.session.role,
+		});
+	}));
 
-	app.post("/api/auth/register", async (req, res) => {
+	app.post("/api/auth/register", handleAsync(async (req, res) => {
 		if (
 			!req.session ||
 			(req.session.role !== "admin" && req.session.role !== "manager")
@@ -784,7 +809,7 @@ async function start() {
 				locked,
 			};
 			if (db && db.isEnabled()) {
-				const created = await db.insert("users", userObj);
+				const created = await audit.change(req, "users", "created", userObj);
 				return res.status(201).json(created);
 			}
 
@@ -802,7 +827,7 @@ async function start() {
 				.status(500)
 				.json({ error: "Registration failed", details: String(err) });
 		}
-	});
+	}));
 
 	try {
 		const users =
@@ -849,6 +874,12 @@ async function start() {
 	} catch (err) {
 		console.warn("Failed to seed admin user:", err);
 	}
+
+	app.use((error, req, res, next) => {
+		if (res.headersSent) return next(error);
+		console.error("Request failed", req.method, req.path, error.code || error.name);
+		res.status(500).json({ error: "Request failed. Check the server log." });
+	});
 
 	app.listen(PORT, () =>
 		console.log(`Server running on http://localhost:${PORT}`),

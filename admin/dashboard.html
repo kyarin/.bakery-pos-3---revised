@@ -4,110 +4,52 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Golden Crumb Bakery</title>
-		<link rel="icon" type="image/x-icon" href="assets/images/main logo.ico" />
-		<link rel="stylesheet" href="/admin/assets/css/dashboard.css" />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-			rel="stylesheet"
-		/>
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-		/>
+		<link rel="icon" href="/assets/images/main-logo.ico" />
+		<link rel="stylesheet" href="/assets/css/workspace.css" />
 	</head>
 	<body>
 		<div class="dashboard-container">
-			<header class="topbar">
-				<h1>GOLDEN CRUMB BAKERY</h1>
-				<div class="user-info">
-					<span id="username"></span>
-					<i class="fa fa-user"></i>
+			<main class="main-content overview">
+				<div class="overview-tools">
+					<h2>Sales overview</h2>
+					<select id="period" aria-label="Sales period">
+						<option value="all">All time</option>
+						<option value="today">Today</option>
+						<option value="week">Last 7 days</option>
+					</select>
+					<a class="primary" href="POS.html">+ New sale</a>
 				</div>
-			</header>
-
-			<aside class="sidebar">
-				<ul>
-					<li class="active">
-						<a href="dashboard.html">Dashboard</a>
-					</li>
-					<li>
-						<a href="product_management.html">Product Management</a>
-					</li>
-					<li>
-						<a href="supplier_management.html">Supplier Management</a>
-					</li>
-					<li>
-						<a href="inventory_management.html">Inventory Management</a>
-					</li>
-					<li><a href="POS.html">Sales & Point of Sale</a></li>
-					<li>
-						<a href="sales_reports.html">Sales Report & Analytics</a>
-					</li>
-					<li><a href="user_management.html">User Management</a></li>
-				</ul>
-
-				<div class="logout-container">
-					<button class="logout-btn">Logout</button>
-				</div>
-			</aside>
-
-			<main class="main-content">
-				<section class="about-bakery">
-					<h2 class="section-title">About Golden Crumb Bakery</h2>
-					<p>
-						Golden Crumb Bakery is known for its fresh, handcrafted pastries and
-						delicious cakes, baked with love using the finest ingredients. We
-						specialize in providing quality bakery products that make every
-						occasion special. From the warm smell of freshly baked bread to the
-						indulgent sweetness of our signature chocolate cakes, we bring a
-						taste of tradition and innovation to every bite.
-					</p>
+				<p id="dashboard-status" role="status">Loading overview…</p>
+				<section class="metrics" aria-label="Sales statistics">
+					<div><span>Total sales</span><strong id="stat-sales">—</strong></div>
+					<div><span>Orders</span><strong id="stat-orders">—</strong></div>
+					<div><span>Items sold</span><strong id="stat-units">—</strong></div>
+					<div><span>Average order</span><strong id="stat-average">—</strong></div>
 				</section>
-
-				<section class="quick-stats">
-					<h2 class="section-title">Quick Statistics</h2>
-					<div class="stats-container">
-						<div class="stat-card">
-							<div class="stat-info">
-								<h3>Total Sales</h3>
-								<p id="stat-sales">—</p>
-							</div>
-							<div class="stat-icon">
-								<i class="fa fa-dollar-sign"></i>
-							</div>
+				<div class="overview-panels">
+					<section class="panel">
+						<h3>Recent sales</h3>
+						<div class="table-wrap">
+							<table><thead><tr><th>Receipt</th><th>Date and time</th><th>Amount</th></tr></thead>
+							<tbody id="recent"></tbody></table>
 						</div>
-						<div class="stat-card">
-							<div class="stat-info">
-								<h3>Total Orders</h3>
-								<p id="stat-orders">—</p>
-							</div>
-							<div class="stat-icon">
-								<i class="fa fa-box"></i>
-							</div>
-						</div>
-						<div class="stat-card">
-							<div class="stat-info">
-								<h3>Best-Selling Product</h3>
-								<p id="stat-best">—</p>
-							</div>
-							<div class="stat-icon">
-								<i class="fa fa-cake"></i>
-							</div>
-						</div>
-						<div class="stat-card">
-							<div class="stat-info">
-								<h3>Low Stock Items</h3>
-								<p id="stat-low">—</p>
-							</div>
-							<div class="stat-icon">
-								<i class="fa fa-exclamation-triangle"></i>
-							</div>
-						</div>
+					</section>
+					<section class="panel">
+						<h3>Best sellers <small>Units sold</small></h3>
+						<div id="ranking"></div>
+					</section>
+				</div>
+				<section class="panel">
+					<h3>Stock alerts <span id="stat-low"></span><a href="inventory_management.html">View inventory →</a></h3>
+					<div class="table-wrap">
+						<table><thead><tr><th>Product</th><th>Location</th><th>On hand</th><th>Restock at</th><th>Expiry</th><th>Status</th></tr></thead>
+						<tbody id="stock-alerts"></tbody></table>
 					</div>
 				</section>
 			</main>
 		</div>
+		<script src="/assets/js/workspace.js"></script>
 		<script src="/admin/assets/js/header.js"></script>
-		<script src="/admin/assets/js/dashboard.js"></script>
+		<script src="/assets/js/overview.js"></script>
 	</body>
 </html>

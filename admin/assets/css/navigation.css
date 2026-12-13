@@ -1,0 +1,20 @@
+.sidebar {
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.sidebar a {
+	font-size: 1.05rem;
+	padding: 14px 10px;
+}
+
+.sidebar .logout-container {
+	box-sizing: border-box;
+}
+
+@media (max-height: 790px) {
+	.sidebar a {
+		font-size: 1rem;
+		padding: 9px 8px;
+	}
+}
